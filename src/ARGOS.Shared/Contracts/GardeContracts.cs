@@ -83,7 +83,7 @@ public static class GardeCategories
         return t switch
         {
             "VSAV" or "VSAV2" or "VPS" => Sanitaire,
-            "PSE" or "FPT" or "FPTL" or "PS" or "FPTSR" or "FA" or "CA" or "CD" or "EPA" or "EPAN" or "EPSA" or "BEA" => Incendie,
+            "PSE" or "FPT" or "FPTL" or "PS" or "FPTSR" or "FA" or "CA" or "EPA" or "EPAN" or "EPSA" or "BEA" => Incendie,
             "VLROGC" or "VLROGCSPVL" or "SPVL" => Commandement,
             _ when t.StartsWith("VLR", StringComparison.Ordinal) && !t.Contains("DSM") => Commandement,
             _ => Divers
