@@ -51,6 +51,7 @@ public static class Program
         builder.Services.AddSingleton(_ => new OdeDatabase());
         builder.Services.AddSingleton<OdeService>();
         builder.Services.AddSingleton<RemiseService>();
+        builder.Services.AddHostedService<GardeReleveService>();
         builder.Services.AddSingleton<McoService>();
         builder.Services.AddSingleton<SigtaoService>();
         builder.Services.Configure<EfibiOptions>(builder.Configuration.GetSection("Efibi"));

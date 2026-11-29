@@ -561,7 +561,8 @@ public sealed class RemiseService(OdeDatabase db, OdeService ode, RealtimeHub hu
 
     /// <summary>
     /// Arme les engins d'une feuille de garde validée : l'équipage est inscrit sur l'engin ; un engin non armé passe
-    /// indisponible (« Non armé - garde du … ») et redevient disponible quand une garde suivante l'arme.
+    /// indisponible (« Non armé - garde du … ») et redevient disponible quand une garde suivante l'arme
+    /// ou, au plus tard, à la fin de la garde (relève du lendemain 7 h 30 : <see cref="ReleaseEndedGardesAsync"/>).
     /// Un engin engagé dans l'ODE garde sa disponibilité : le message le signale.
     /// </summary>
     public async Task<OdeResult> ArmFromGardeAsync(ArgosUserDto user, FeuilleGarde feuille)
@@ -605,6 +606,65 @@ public sealed class RemiseService(OdeDatabase db, OdeService ode, RealtimeHub hu
             }
             await NotifyAsync();
             return warnings.Count == 0 ? new(true, null) : new(true, string.Join(" ; ", warnings));
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    // ===== Fin de garde : les engins non armés redeviennent disponibles =====
+
+    /// <summary>Utilisateur technique des actions automatiques (relève de garde).</summary>
+    private static readonly ArgosUserDto Releve = new("argos", "ARGOS (relève de garde)", null, []);
+
+    private static readonly TimeZoneInfo Paris = FindParis();
+
+    private static TimeZoneInfo FindParis()
+    {
+        foreach (var id in new[] { "Europe/Paris", "Romance Standard Time" })
+            try { return TimeZoneInfo.FindSystemTimeZoneById(id); } catch { }
+        return TimeZoneInfo.Utc;
+    }
+
+    /// <summary>Fin d'une garde du jour « yyyy-MM-dd » : relève du lendemain à 7 h 30 (heure de Paris).</summary>
+    public static DateTimeOffset? FinDeGarde(string date)
+    {
+        if (!DateTime.TryParseExact(date, "yyyy-MM-dd", null, System.Globalization.DateTimeStyles.None, out var d)) return null;
+        var local = DateTime.SpecifyKind(d.Date.AddDays(1).AddHours(7).AddMinutes(30), DateTimeKind.Unspecified);
+        return new DateTimeOffset(local, Paris.GetUtcOffset(local));
+    }
+
+    /// <summary>
+    /// Une fois la garde passée (relève du lendemain 7 h 30), les engins rendus indisponibles parce que non armés
+    /// sur cette garde redeviennent disponibles. Un engin non armé sur une garde suivante validée reste indisponible
+    /// (sa raison porte alors la nouvelle garde). Retourne le nombre d'engins remis disponibles.
+    /// </summary>
+    public async Task<int> ReleaseEndedGardesAsync(DateTimeOffset now)
+    {
+        var released = 0;
+        await _gate.WaitAsync();
+        try
+        {
+            foreach (var e in ode.Fleet())
+            {
+                if (e.Availability != FleetAvailability.Indisponible || !e.AvailabilityReason.StartsWith(NonArme, StringComparison.Ordinal))
+                    continue;
+                if (FinDeGarde(e.EquipageGarde) is not { } fin || fin > now)
+                    continue;
+                var applied = await ode.ApplyAvailabilityAsync(Releve, e.Nom, FleetAvailability.Disponible);
+                if (!applied.Ok) continue;
+                Journal(Releve, RemiseJournal.Disponibilite, e.Nom, $"{e.Availability} → {FleetAvailability.Disponible} (fin de la garde : {e.AvailabilityReason})");
+                e.Availability = FleetAvailability.Disponible;
+                e.AvailabilityReason = string.Empty;
+                e.AvailabilitySince = now;
+                e.UpdatedAt = now;
+                e.UpdatedBy = Releve.DisplayName;
+                db.SaveDoc(RemiseTables.Engins, e.Nom, now, e);
+                released++;
+            }
+            if (released > 0) await NotifyAsync();
+            return released;
         }
         finally
         {

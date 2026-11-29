@@ -144,7 +144,19 @@ public sealed class SigtaoServiceTests : IDisposable
         Assert.Equal(FleetAvailability.Indisponible, pseAfter.Availability);
         Assert.StartsWith("Non armé", pseAfter.AvailabilityReason);
 
-        // Garde suivante : le PSE est armé, il redevient disponible.
+        // Fin de garde (relève du lendemain 7 h 30) : le PSE non armé redevient disponible automatiquement.
+        var fin = RemiseService.FinDeGarde(date)!.Value;
+        Assert.Equal(0, await _remise.ReleaseEndedGardesAsync(fin.AddMinutes(-1)));
+        Assert.Equal(FleetAvailability.Indisponible, _remise.Snapshot(Chef).Engins.First(e => e.Nom == pse.Nom).Availability);
+        Assert.Equal(1, await _remise.ReleaseEndedGardesAsync(fin));
+        var released = _remise.Snapshot(Chef).Engins.First(e => e.Nom == pse.Nom);
+        Assert.Equal(FleetAvailability.Disponible, released.Availability);
+        Assert.Equal("", released.AvailabilityReason);
+        Assert.Equal(0, await _remise.ReleaseEndedGardesAsync(fin.AddHours(1)));
+
+        // Garde suivante non armée puis armée : le PSE redevient indisponible, puis disponible.
+        Assert.True((await _remise.ArmFromGardeAsync(Chef, saved)).Ok);
+        Assert.Equal(FleetAvailability.Indisponible, _remise.Snapshot(Chef).Engins.First(e => e.Nom == pse.Nom).Availability);
         saved.Engins[1].Arme = true;
         Assert.True((await _remise.ArmFromGardeAsync(Chef, saved)).Ok);
         Assert.Equal(FleetAvailability.Disponible, _remise.Snapshot(Chef).Engins.First(e => e.Nom == pse.Nom).Availability);
