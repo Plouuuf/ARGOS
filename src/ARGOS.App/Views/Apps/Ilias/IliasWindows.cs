@@ -12,7 +12,7 @@ public static class IliasWindows
     public static Func<string, Task>? DocumentOpener { get; set; }
 
     public static WindowSpec Formation(DesktopViewModel desktop, string id)
-        => new("ilias-formation:" + id, "ILIAS - Formation", Icon,
+        => new("ilias-formation:" + id, "EUREKA - Formation", Icon,
             () =>
             {
                 var vm = new FormationViewModel(desktop, id, DocumentOpener);
@@ -24,7 +24,7 @@ public static class IliasWindows
     public static WindowSpec Quiz(DesktopViewModel desktop, string id)
     {
         var key = "ilias-quiz:" + id;
-        return new WindowSpec(key, "ILIAS - Questionnaire", Icon,
+        return new WindowSpec(key, "EUREKA - Questionnaire", Icon,
             () =>
             {
                 var vm = new QuizRunViewModel(desktop, id, key);

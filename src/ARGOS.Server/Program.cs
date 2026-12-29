@@ -67,6 +67,15 @@ public static class Program
 
         var app = builder.Build();
 
+        // CONCERTO : à chaque connexion, les rôles Discord configurés sont reportés dans le dossier du joueur.
+        {
+            var oauth = app.Services.GetRequiredService<DiscordOAuthService>();
+            var concerto = app.Services.GetRequiredService<SigtaoService>();
+            var oauthOptions = app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<DiscordOAuthOptions>>();
+            oauth.MemberRolesRead += (discordId, roles) =>
+                _ = concerto.SyncDiscordRolesAsync(discordId, roles, oauthOptions.CurrentValue.ConcertoRoles);
+        }
+
         var accessKey = app.Configuration["ARGOS:AccessKey"];
         if (string.IsNullOrWhiteSpace(accessKey) || accessKey.StartsWith("CHANGE_ME", StringComparison.Ordinal))
             throw new InvalidOperationException("La clé du serveur (ARGOS:AccessKey) doit être configurée avant le démarrage.");

@@ -7,7 +7,7 @@
              Foreground="#1D2733">
     <DockPanel>
         <StackPanel DockPanel.Dock="Top">
-            <Border Background="#13294B" Padding="16,10">
+            <Border Background="#0B2A66" Padding="16,10">
                 <Grid ColumnDefinitions="*,Auto">
                     <StackPanel Orientation="Horizontal" Spacing="12">
                         <Image Source="{Binding GradeIcon}" Width="40" Height="40"/>
@@ -20,11 +20,11 @@
                         <TextBlock Text="{Binding Record.Status}" Foreground="White" FontWeight="SemiBold" HorizontalAlignment="Right"/>
                         <!-- Lecture seule : mise à jour par la validation des feuilles de garde. -->
                         <TextBlock Text="{Binding DerniereGardeText}" Foreground="#AFC0D8" FontSize="11.5" HorizontalAlignment="Right"
-                                   IsVisible="{Binding !IsNew}" ToolTip.Tip="Mise à jour automatiquement à la validation d'une feuille de garde"/>
+                                   IsVisible="False" ToolTip.Tip="Mise à jour automatiquement à la validation d'une feuille de garde"/>
                     </StackPanel>
                 </Grid>
             </Border>
-            <Border Height="3" Background="#C8102E"/>
+            <Border Height="2" Background="#0063B1"/>
             <Border Classes="msg" Classes.error="{Binding MessageIsError}" BorderThickness="0,0,0,2" Padding="16,8" IsVisible="{Binding HasMessage}">
                 <TextBlock Text="{Binding Message}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
             </Border>
@@ -91,7 +91,7 @@
                                 <TextBox Classes="sg" Text="{Binding Record.Unite}"/>
                             </StackPanel>
                             <StackPanel Grid.Row="4" Grid.Column="2">
-                                <TextBlock Classes="label" Text="AFFECTATION (CS) / SECTION"/>
+                                <TextBlock Classes="label" Text="AFFECTATION / SECTION"/>
                                 <Grid ColumnDefinitions="*,6,*">
                                     <AutoCompleteBox Text="{Binding Record.Affectation}" ItemsSource="{Binding Centres}" MinHeight="30"/>
                                     <TextBox Grid.Column="2" Classes="sg" Text="{Binding Record.Section}" Watermark="Section"/>
@@ -99,7 +99,7 @@
                             </StackPanel>
                             <StackPanel Grid.Row="4" Grid.Column="4">
                                 <TextBlock Classes="label" Text="FONCTION"/>
-                                <TextBox Classes="sg" Text="{Binding Record.Fonction}" Watermark="Chef d'agrès VSAV"/>
+                                <TextBox Classes="sg" Text="{Binding Record.Fonction}" Watermark="Team Leader"/>
                             </StackPanel>
                             <StackPanel Grid.Row="6">
                                 <TextBlock Classes="label" Text="DATE D'ARRIVÉE"/>
@@ -118,6 +118,40 @@
                             </StackPanel>
                         </Grid>
                     </Grid>
+                </Border>
+
+                <!-- Rôles Discord par catégorie (synchronisés à la connexion du joueur ou cochés à la main) -->
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="h2" Text="Rôles et qualifications" Margin="0"/>
+                            <TextBlock Grid.Column="1" Classes="muted" Text="{Binding RolesSummary}" VerticalAlignment="Center"/>
+                        </Grid>
+                        <TextBlock Classes="muted" TextWrapping="Wrap"
+                                   Text="Les rôles reliés au Discord sont mis à jour à chaque connexion du joueur. Les autres se cochent ici à la main ; chaque changement est inscrit dans l'historique administratif."/>
+                        <ItemsControl ItemsSource="{Binding RoleCategories}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="#C8CED8" BorderThickness="1" Padding="10,8" Margin="0,0,8,8">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="{Binding Name}" FontSize="11" FontWeight="Bold" Foreground="#0B2A66" Margin="0,0,0,4"/>
+                                            <ItemsControl ItemsSource="{Binding Roles}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding CanEdit}"
+                                                                  FontSize="12" MinHeight="24" Padding="4,0,0,0"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                 </Border>
 
                 <!-- Carrière -->

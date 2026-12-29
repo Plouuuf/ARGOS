@@ -31,7 +31,7 @@
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                     <Image Source="avares://ARGOS.App/Assets/Icons/outlook.png" Width="26" Height="26"/>
-                    <TextBlock Text="Messagerie" Foreground="White" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock Text="OUTLOOK" Foreground="White" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 </StackPanel>
                 <TextBox Grid.Column="1" Text="{Binding Search}" Watermark="Rechercher dans le courrier et les contacts" MaxWidth="460" Margin="40,0"
                          Background="#C7E0F4" BorderThickness="0" CornerRadius="2" FontSize="13" VerticalAlignment="Center" MinHeight="30"/>

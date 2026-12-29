@@ -271,7 +271,7 @@ public sealed partial class SigtaoAppViewModel : ViewModelBase, IDisposable
         var notices = new List<NoticeRow>();
         var me = Store?.Me;
         if (me is null)
-            notices.Add(new NoticeRow("Dossier militaire", "Aucun dossier n'est associé à ton compte Discord : demande sa création à la RH de la compagnie.", true));
+            notices.Add(new NoticeRow("Dossier militaire", "Aucun dossier n'est associé à ton compte Discord : demande sa création au Bureau Recrutement.", true));
         else
         {
             var lastSemestriel = me.Entries.Where(e => e.Kind == DossierKinds.EntretienSemestriel).Select(e => e.Date).DefaultIfEmpty().Max();
@@ -283,7 +283,7 @@ public sealed partial class SigtaoAppViewModel : ViewModelBase, IDisposable
         if (Rights.ManageCompany)
         {
             var arrivals = s.Military.Count(m => m.ArrivalDate is { } d && d > DateTimeOffset.Now.AddDays(-30) && m.Status == MilitaryStatuses.Actif);
-            if (arrivals > 0) notices.Add(new NoticeRow("Compagnie", $"{arrivals} arrivée(s) ces 30 derniers jours : entretiens d'intégration à prévoir.", false));
+            if (arrivals > 0) notices.Add(new NoticeRow("Unité", $"{arrivals} arrivée(s) ces 30 derniers jours : entretiens d'intégration à prévoir.", false));
         }
         Fill(Notices, notices);
 

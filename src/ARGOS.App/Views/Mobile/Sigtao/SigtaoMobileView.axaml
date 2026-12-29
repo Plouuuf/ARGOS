@@ -24,9 +24,9 @@
         <!-- ===== Accueil (tableau de bord) ===== -->
         <ScrollViewer Grid.Row="1" IsVisible="{Binding IsAccueil}">
             <StackPanel Margin="0,0,0,24">
-                <TextBlock Classes="large" Text="SIGTAO"/>
+                <TextBlock Classes="large" Text="CONCERTO"/>
                 <Border Height="3" Background="#C8102E" CornerRadius="2" Margin="16,0,16,4" Width="48" HorizontalAlignment="Left"/>
-                <TextBlock Classes="footnote" Margin="16,2,16,0" Text="BSPP · 2e Groupement · 17e Compagnie"/>
+                <TextBlock Classes="footnote" Margin="16,2,16,0" Text="Section Chimera · Gestion administrative du personnel"/>
                 <TextBlock Classes="footnote" Margin="16,0,16,4" Text="{Binding Today}"/>
 
                 <Grid ColumnDefinitions="*,*" Margin="0,4,0,0">

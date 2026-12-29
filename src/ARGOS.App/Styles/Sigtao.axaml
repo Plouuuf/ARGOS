@@ -79,7 +79,7 @@
     </Style>
     <Style Selector=".sigtao Button.menu.selected">
         <Setter Property="Background" Value="#E3ECF8"/>
-        <Setter Property="BorderBrush" Value="#C8102E"/>
+        <Setter Property="BorderBrush" Value="#0063B1"/>
         <Setter Property="Foreground" Value="#13294B"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>

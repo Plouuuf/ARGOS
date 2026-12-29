@@ -55,20 +55,15 @@ public static class DossierKinds
 
 public static class BsppGrades
 {
-    /// <summary>Grades BSPP (affiche officielle), du plus bas au plus haut : (libellé, abréviation, code d'insigne).</summary>
+    /// <summary>Grades de l'armée de Terre, du plus bas au plus haut : (libellé, abréviation, code d'insigne).</summary>
     private static readonly (string Label, string Short, string Code)[] Table =
     [
-        ("Sapeur de 2e classe", "SAP 2CL", "SAP"),
-        ("Sapeur de 1re classe", "SAP 1CL", "1CL"),
-        ("Sapeur de 1re classe +15", "1CL+15", "1CL15"),
+        ("Soldat de 2e classe", "SDT", "SAP"),
+        ("Soldat de 1re classe", "1CL", "1CL"),
         ("Caporal", "CPL", "CPL"),
-        ("Caporal +15", "CPL+15", "CPL15"),
         ("Caporal-chef", "CCH", "CCH"),
-        ("Caporal-chef +15", "CCH+15", "CCH15"),
-        ("Caporal-chef CT1", "CCH CT1", "CCHCT1"),
-        ("Caporal-chef CT1 +15", "CCH CT1+15", "CCHCT115"),
+        ("Caporal-chef de 1re classe", "CC1", "CCHCT1"),
         ("Sergent", "SGT", "SGT"),
-        ("Sergent UV2 / FS2", "SGT UV2", "SGTUV2"),
         ("Sergent-chef", "SCH", "SCH"),
         ("Adjudant", "ADJ", "ADJ"),
         ("Adjudant-chef", "ADC", "ADC"),
@@ -99,11 +94,9 @@ public static class BsppGrades
         var c = code.ToUpperInvariant().Replace("_", string.Empty).Replace("+", string.Empty);
         c = c switch
         {
-            "2CL" or "SAP2CL" => "SAP",
-            "SAP1CL" => "1CL",
-            "SGTFS2" => "SGTUV2",
-            "CT1" => "CCHCT1",
-            "CT115" => "CCHCT115",
+            "2CL" or "SDT" or "SAP2CL" => "SAP",
+            "SDT1CL" or "SAP1CL" => "1CL",
+            "CC1" or "CT1" => "CCHCT1",
             "GAL" or "GEN" => "GBR",
             _ => c
         };
@@ -138,8 +131,8 @@ public sealed class MilitaryRecord
     public string Prenom { get; set; } = string.Empty;
     public string PhotoData { get; set; } = string.Empty;           // photo d'identité choisie (base 64), prioritaire
     public string AvatarUrl { get; set; } = string.Empty;           // avatar Discord (photo par défaut)
-    public string Unite { get; set; } = "17e Cie";
-    public string Affectation { get; set; } = EnginsCatalog.Creteil; // centre de secours
+    public string Unite { get; set; } = "Section Chimera";
+    public string Affectation { get; set; } = string.Empty;   // CHOC66 – Bagheera, GAM 56 – Vaucluse…
     public string Section { get; set; } = string.Empty;
     public string Fonction { get; set; } = string.Empty;
     public DateTimeOffset? ArrivalDate { get; set; }
@@ -153,6 +146,8 @@ public sealed class MilitaryRecord
     /// </summary>
     public string DerniereGarde { get; set; } = string.Empty;
     public List<DossierEntry> Entries { get; set; } = [];
+    /// <summary>Rôles Discord de la Section Chimera (voir <see cref="ChimeraRoles"/>) : synchronisés ou cochés à la main.</summary>
+    public List<string> Roles { get; set; } = [];
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
     public string UpdatedBy { get; set; } = string.Empty;
@@ -202,7 +197,7 @@ public sealed class CompteRendu
     public string NumDoc { get; set; } = string.Empty;              // « 2026-0042 »
     public DateTimeOffset Date { get; set; }
     public string Lieu { get; set; } = "Créteil";
-    public string Unite { get; set; } = "17e Cie";
+    public string Unite { get; set; } = "Section Chimera";
 
     // Rédacteur
     public string AuthorUserId { get; set; } = string.Empty;
@@ -282,8 +277,9 @@ public static class SigtaoJournal
     public const string CompteRendu = "Compte-rendu";
     public const string Garde = "Feuille de garde";
     public const string Service = "Services";
+    public const string Roles = "Rôles";
 
-    public static readonly IReadOnlyList<string> Actions = [DossierCree, DossierModifie, Rubrique, CompteCree, CompteModifie, Acces, CompteRendu, Garde, Service];
+    public static readonly IReadOnlyList<string> Actions = [DossierCree, DossierModifie, Rubrique, CompteCree, CompteModifie, Acces, CompteRendu, Garde, Service, Roles];
 }
 
 /// <summary>Synthèse automatique d'un compte-rendu : objet + premières phrases du corps.</summary>

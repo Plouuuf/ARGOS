@@ -54,7 +54,11 @@ public sealed class DossierViewModel : ViewModelBase, IDisposable
     public IReadOnlyList<string> Grades => BsppGrades.All;
     public IReadOnlyList<string> Statuses => MilitaryStatuses.All;
     public IReadOnlyList<string> Kinds => DossierKinds.All;
-    public IReadOnlyList<string> Centres { get; } = [EnginsCatalog.Creteil, EnginsCatalog.MaisonsAlfort, EnginsCatalog.Mass];
+    public IReadOnlyList<string> Centres { get; } = ChimeraRoles.Categories[0].Roles;
+
+    /// <summary>Rôles du dossier, par catégorie (cases à cocher), plus les rôles inconnus en « Non classé ».</summary>
+    public System.Collections.ObjectModel.ObservableCollection<RoleCategoryRow> RoleCategories { get; } = [];
+    public string RolesSummary => _record.Roles.Count == 0 ? "Aucun rôle." : $"{_record.Roles.Count} rôle(s).";
 
     public DateTime? GradeDate { get => Day(_record.GradeDate); set { _record.GradeDate = Offset(value); OnPropertyChanged(); } }
     public DateTime? ArrivalDate
@@ -133,6 +137,28 @@ public sealed class DossierViewModel : ViewModelBase, IDisposable
                                   nameof(DerniereGarde), nameof(DerniereGardeText) })
             OnPropertyChanged(n);
         BuildEntries();
+        BuildRoles();
+    }
+
+    private void BuildRoles()
+    {
+        RoleCategories.Clear();
+        var known = ChimeraRoles.All.ToHashSet(StringComparer.Ordinal);
+        foreach (var c in ChimeraRoles.Categories)
+            RoleCategories.Add(new RoleCategoryRow(c.Name, c.Roles.Select(r => new RoleRow(r, this)).ToList()));
+        var others = _record.Roles.Where(r => !known.Contains(r)).ToList();
+        if (others.Count > 0)
+            RoleCategories.Add(new RoleCategoryRow(ChimeraRoles.NonClasse, others.Select(r => new RoleRow(r, this)).ToList()));
+        OnPropertyChanged(nameof(RolesSummary));
+    }
+
+    internal bool HasRole(string role) => _record.Roles.Contains(role, StringComparer.Ordinal);
+
+    internal void SetRole(string role, bool on)
+    {
+        if (!CanEdit || on == HasRole(role)) return;
+        if (on) _record.Roles.Add(role); else _record.Roles.RemoveAll(r => r == role);
+        OnPropertyChanged(nameof(RolesSummary));
     }
 
     private void BuildEntries()
@@ -370,5 +396,20 @@ public sealed class CompteRenduViewModel : ViewModelBase
     {
         MessageIsError = error;
         Message = text;
+    }
+}
+
+/// <summary>Une catégorie de rôles dans le dossier (Affectation, Qualification(s)…).</summary>
+public sealed record RoleCategoryRow(string Name, IReadOnlyList<RoleRow> Roles);
+
+/// <summary>Une case à cocher de rôle : cochée = le militaire a ce rôle.</summary>
+public sealed class RoleRow(string name, DossierViewModel owner) : ViewModelBase
+{
+    public string Name { get; } = name;
+    public bool CanEdit => owner.CanEdit;
+    public bool IsChecked
+    {
+        get => owner.HasRole(Name);
+        set { owner.SetRole(Name, value); OnPropertyChanged(); }
     }
 }

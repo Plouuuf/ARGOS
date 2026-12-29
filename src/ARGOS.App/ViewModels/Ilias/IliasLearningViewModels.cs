@@ -196,7 +196,7 @@ public sealed class QuizRunViewModel : ViewModelBase, IDisposable
         }
         catch (Exception ex)
         {
-            _desktop.ShowNotification("ILIAS", "Envoi des réponses impossible : " + ex.Message);
+            _desktop.ShowNotification("EUREKA", "Envoi des réponses impossible : " + ex.Message);
         }
         finally
         {

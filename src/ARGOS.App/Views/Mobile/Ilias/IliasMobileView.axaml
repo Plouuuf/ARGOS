@@ -32,7 +32,7 @@
         <!-- ===== Accueil ===== -->
         <ScrollViewer Grid.Row="1" IsVisible="{Binding IsAccueil}" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="0,0,0,24">
-                <TextBlock Classes="large" Text="ILIAS"/>
+                <TextBlock Classes="large" Text="EUREKA"/>
                 <TextBlock Classes="footnote" Margin="16,-4,16,4">
                     <Run Text="{Binding UserName}"/><Run Text="  ·  "/><Run Text="{Binding UserAccess}"/>
                 </TextBlock>

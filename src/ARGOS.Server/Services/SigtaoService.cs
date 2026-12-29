@@ -157,12 +157,16 @@ public sealed class SigtaoService(OdeDatabase db, RealtimeHub hub, DiscordNotifi
                 incoming.CreatedAt = now;
                 incoming.Entries = [];
                 incoming.DerniereGarde = string.Empty;        // tenue par la validation des gardes
+                incoming.Roles = Normalize(incoming.Roles);
                 db.SaveDoc(RemiseTables.Military, incoming.Id, now, incoming);
                 Journal(user, SigtaoJournal.DossierCree, incoming.FullName, $"NID {Or(incoming.Nid)} - {incoming.Unite} {incoming.Affectation}");
             }
             else
             {
                 var changes = Changes(existing, incoming);
+                incoming.Roles = Normalize(incoming.Roles);
+                if (ChimeraRoles.Diff(existing.Roles, incoming.Roles) is { Count: > 0 } roles)
+                    changes.Add("Rôles : " + string.Join(", ", roles));
                 incoming.CreatedAt = existing.CreatedAt;
                 incoming.Entries = existing.Entries;          // les rubriques s'ajoutent une par une (traçabilité)
                 incoming.DerniereGarde = existing.DerniereGarde; // tenue par la validation des gardes
@@ -172,6 +176,50 @@ public sealed class SigtaoService(OdeDatabase db, RealtimeHub hub, DiscordNotifi
             }
             await NotifyAsync();
             return new(true, null, incoming.Id);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    private static List<string> Normalize(IEnumerable<string>? roles)
+        => (roles ?? []).Select(r => (r ?? string.Empty).Trim()).Where(r => r.Length > 0).Distinct(StringComparer.Ordinal).ToList();
+
+    /// <summary>
+    /// Synchronisation des rôles Discord (à chaque connexion) : seuls les rôles reliés à un identifiant Discord dans
+    /// la configuration sont ajoutés ou retirés ; les rôles cochés à la main pour les autres restent tels quels.
+    /// Le dossier mis à jour est le dossier principal du joueur (ou ses dossiers actifs s'il n'a pas de dossier principal).
+    /// </summary>
+    public async Task<List<string>> SyncDiscordRolesAsync(string discordId, IReadOnlyCollection<string> memberRoleIds,
+        IReadOnlyDictionary<string, string> mapping)
+    {
+        if (string.IsNullOrWhiteSpace(discordId) || mapping.Count == 0) return [];
+        static string[] Ids(string? v) => (v ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var managed = mapping.Where(m => Ids(m.Value).Length > 0).ToDictionary(m => m.Key, m => Ids(m.Value), StringComparer.Ordinal);
+        var held = managed.Where(m => m.Value.Any(memberRoleIds.Contains)).Select(m => m.Key).ToHashSet(StringComparer.Ordinal);
+
+        await _gate.WaitAsync();
+        try
+        {
+            var primary = ProfileService.PrimaryId(db, discordId);
+            if (primary is null || db.GetDoc<MilitaryRecord>(RemiseTables.Military, primary) is not { } record) return [];
+            var before = Normalize(record.Roles);
+            var after = before.Where(r => !managed.ContainsKey(r) || held.Contains(r)).Concat(held).Distinct(StringComparer.Ordinal).ToList();
+            var diff = ChimeraRoles.Diff(before, after);
+            if (diff.Count == 0) return [];
+            var now = DateTimeOffset.UtcNow;
+            record.Roles = after;
+            record.UpdatedAt = now;
+            record.UpdatedBy = "Synchronisation Discord";
+            db.SaveDoc(RemiseTables.Military, record.Id, now, record);
+            db.AddJournal(new JournalEntry
+            {
+                At = now, UserId = "discord", UserName = "Synchronisation Discord",
+                Action = SigtaoJournal.Roles, Target = record.FullName, Details = string.Join(", ", diff)
+            });
+            await NotifyAsync();
+            return diff;
         }
         finally
         {

@@ -244,6 +244,7 @@ public sealed class DiscordOAuthService(
             return new(false, false, "Réponse Discord invalide.", null);
 
         var display = FirstNonEmpty(member.Nick, discordUser.GlobalName, discordUser.Username) ?? "Utilisateur Discord";
+        MemberRolesRead?.Invoke(discordUser.Id, member.Roles);
         var levels = IsDeveloper(discordUser.Id) ? DeveloperLevels() : ComputeLevels(member.Roles);
         var user = new ArgosUserDto(discordUser.Id, display, BuildAvatarUrl(discordUser), levels);
 
@@ -256,6 +257,9 @@ public sealed class DiscordOAuthService(
         _users[discordUser.Id] = user;
         return new(true, false, "OK", user);
     }
+
+    /// <summary>Rôles Discord lus à la connexion (identifiant Discord, identifiants des rôles) : synchronisation des dossiers CONCERTO.</summary>
+    public event Action<string, string[]>? MemberRolesRead;
 
     private bool IsDeveloper(string discordId)
         => (Options.DeveloperUserIds ?? string.Empty)

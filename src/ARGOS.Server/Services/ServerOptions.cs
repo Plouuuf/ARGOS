@@ -29,6 +29,12 @@ public sealed class DiscordOAuthOptions
     /// <summary>Rôle(s) Discord donnant accès à chaque application : clé = identifiant (adagio-ode, mco…), valeur = ID de rôle(s).</summary>
     public Dictionary<string, string> AppRoles { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// CONCERTO : rôle du dossier (libellé de <c>ChimeraRoles</c>) → identifiant(s) du rôle Discord, séparés par des virgules.
+    /// Seuls les rôles listés ici sont synchronisés ; les autres restent cochés ou décochés à la main.
+    /// </summary>
+    public Dictionary<string, string> ConcertoRoles { get; set; } = new(StringComparer.Ordinal);
+
     /// <summary>Rôle(s) Discord « Accès RH/ADMIN ».</summary>
     public string RhAdminRoleIds { get; set; } = string.Empty;
 

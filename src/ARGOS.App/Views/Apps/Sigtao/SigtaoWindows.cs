@@ -13,7 +13,7 @@ public static class SigtaoWindows
     public static WindowSpec Dossier(DesktopViewModel desktop, string? id)
     {
         var key = "sigtao-dossier:" + (id ?? "nouveau-" + Guid.NewGuid().ToString("N")[..6]);
-        return new WindowSpec(key, id is null ? "SIGTAO - Nouveau dossier militaire" : "SIGTAO - Dossier militaire", Icon,
+        return new WindowSpec(key, id is null ? "CONCERTO - Nouveau dossier militaire" : "CONCERTO - Dossier militaire", Icon,
             () =>
             {
                 var vm = new DossierViewModel(desktop, id, key);
@@ -31,7 +31,7 @@ public static class SigtaoWindows
     public static WindowSpec Report(DesktopViewModel desktop, string? id)
     {
         var key = "sigtao-cr:" + (id ?? "nouveau-" + Guid.NewGuid().ToString("N")[..6]);
-        return new WindowSpec(key, id is null ? "SIGTAO - Nouveau compte-rendu" : "SIGTAO - Compte-rendu", Icon,
+        return new WindowSpec(key, id is null ? "CONCERTO - Nouveau compte-rendu" : "CONCERTO - Compte-rendu", Icon,
             () =>
             {
                 var vm = new CompteRenduViewModel(desktop, id, key);

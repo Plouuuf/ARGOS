@@ -34,7 +34,7 @@ public partial class IliasMobileView : UserControl
         if (DataContext is not IliasAppViewModel vm || TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage) return;
         var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Document ILIAS",
+            Title = "Document EUREKA",
             AllowMultiple = false,
             FileTypeFilter = [new FilePickerFileType("PDF") { Patterns = ["*.pdf"] }, FilePickerFileTypes.All]
         });

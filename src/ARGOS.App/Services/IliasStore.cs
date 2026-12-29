@@ -51,7 +51,7 @@ public sealed class IliasStore(ApiClient api)
                 {
                     UnauthorizedAccessException => ex.Message,
                     InvalidOperationException when ex.Message.Contains("(404)") =>
-                        "Le serveur CHIMERA n'est pas à jour : ILIAS n'y est pas installé (mettre à jour le serveur du VPS).",
+                        "Le serveur CHIMERA n'est pas à jour : EUREKA n'y est pas installé (mettre à jour le serveur du VPS).",
                     InvalidOperationException => "Erreur du serveur CHIMERA : " + ex.Message,
                     HttpRequestException or TaskCanceledException => "Serveur CHIMERA injoignable.",
                     _ => "Réponse illisible du serveur CHIMERA : " + ex.Message
