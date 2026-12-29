@@ -7,7 +7,7 @@ namespace ArgosDroid;
 
 /// <summary>ARGOS sur Android : une seule vue (<see cref="Argos.Views.ShellView"/>), plein écran.</summary>
 [Activity(
-    Label = "ARGOS",
+    Label = "CHIMERA",
     Theme = "@style/ArgosTheme.NoActionBar",
     Icon = "@drawable/icon",
     MainLauncher = true,

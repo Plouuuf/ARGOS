@@ -109,7 +109,7 @@
                             </StackPanel>
                             <StackPanel Grid.Row="6" Grid.Column="2">
                                 <TextBlock Classes="label" Text="ADRESSE ÉLECTRONIQUE / TÉLÉPHONE"/>
-                                <TextBox Classes="sg" Text="{Binding Record.Email}" Watermark="prenom.nom@pompiersparis.fr"/>
+                                <TextBox Classes="sg" Text="{Binding Record.Email}" Watermark="prenom.nom@chimera.intradef"/>
                                 <TextBox Classes="sg" Text="{Binding Record.Telephone}" Watermark="Téléphone professionnel" Margin="0,6,0,0"/>
                             </StackPanel>
                             <StackPanel Grid.Row="6" Grid.Column="4">

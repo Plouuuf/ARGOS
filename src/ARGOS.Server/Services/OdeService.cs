@@ -660,7 +660,7 @@ public sealed class OdeService(OdeDatabase db, RealtimeHub hub, ILogger<OdeServi
         foreach (var engin in Fleet().Where(e => !known.Contains(e.Nom)))
             db.SaveEngin(new EnginState
             {
-                Nom = engin.Nom, Status = ToOdeStatus(engin.Availability), UpdatedAt = DateTimeOffset.UtcNow, UpdatedBy = "ARGOS"
+                Nom = engin.Nom, Status = ToOdeStatus(engin.Availability), UpdatedAt = DateTimeOffset.UtcNow, UpdatedBy = "CHIMERA"
             });
     }
 

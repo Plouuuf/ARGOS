@@ -31,12 +31,12 @@ public sealed class MailServiceTests : IDisposable
     [Fact]
     public void Adresses()
     {
-        Assert.Equal("diego.santos@pompiersparis.fr", MailAddresses.Build("Diégo", "Santos"));
-        Assert.Equal("jean-pierre.le-gall@pompiersparis.fr", MailAddresses.Build("Jean Pierre", "Le Gall"));
+        Assert.Equal("diego.santos@chimera.intradef", MailAddresses.Build("Diégo", "Santos"));
+        Assert.Equal("jean-pierre.le-gall@chimera.intradef", MailAddresses.Build("Jean Pierre", "Le Gall"));
         Assert.Equal(["a@b.fr", "c@d.fr"], MailAddresses.Split("Alice <A@b.fr>; c@d.fr, a@b.fr"));
         Assert.False(MailAddresses.IsValid("pas-une-adresse"));
-        Assert.Equal("diego.santos@pompiersparis.fr", _mail.Snapshot(Santos).Address);   // dossier SIGTAO
-        Assert.Equal("martin@pompiersparis.fr", _mail.Snapshot(Martin).Address);         // adresse attribuée
+        Assert.Equal("diego.santos@chimera.intradef", _mail.Snapshot(Santos).Address);   // dossier SIGTAO
+        Assert.Equal("martin@chimera.intradef", _mail.Snapshot(Martin).Address);         // adresse attribuée
     }
 
     [Fact]
@@ -47,18 +47,18 @@ public sealed class MailServiceTests : IDisposable
 
         var draft = await _mail.SaveDraftAsync(Santos, new MailDraftRequest
         {
-            To = "martin@pompiersparis.fr", Subject = "Garde", Body = "**Bonjour**",
+            To = "martin@chimera.intradef", Subject = "Garde", Body = "**Bonjour**",
             NewAttachments = [new MailNewAttachment { Name = "planning.txt", Data = Convert.ToBase64String("x"u8.ToArray()) }]
         });
         Assert.True(draft.Ok);
         Assert.Single(_mail.Snapshot(Santos).Items, i => i.Folder == MailFolders.Brouillons);
 
-        var unknown = await _mail.SendAsync(Santos, new MailDraftRequest { DraftId = draft.Item!.Id, To = "inconnu@pompiersparis.fr" });
+        var unknown = await _mail.SendAsync(Santos, new MailDraftRequest { DraftId = draft.Item!.Id, To = "inconnu@chimera.intradef" });
         Assert.False(unknown.Ok);
 
         var sent = await _mail.SendAsync(Santos, new MailDraftRequest
         {
-            DraftId = draft.Item.Id, To = "martin@pompiersparis.fr", Bcc = "leroy@pompiersparis.fr", Subject = "Garde", Body = "**Bonjour**",
+            DraftId = draft.Item.Id, To = "martin@chimera.intradef", Bcc = "leroy@chimera.intradef", Subject = "Garde", Body = "**Bonjour**",
             KeepAttachments = [draft.Item.Attachments[0].Id]
         });
         Assert.True(sent.Ok, sent.Error);
@@ -109,12 +109,12 @@ public sealed class MailServiceTests : IDisposable
         Assert.Equal("DUPONT", identity.Nom);
         Assert.Equal("Jean-Pierre DUPONT", identity.FullName);
         Assert.StartsWith("jean", identity.Email);
-        Assert.Contains("dupont@pompiersparis.fr", identity.Email);
+        Assert.Contains("dupont@chimera.intradef", identity.Email);
         Assert.Equal("Jean-Pierre DUPONT", _mail.Profile(nouveau).Name);
 
         // Militaire déjà enregistré dans SIGTAO : son adresse existante est conservée.
         Assert.True((await _mail.SaveIdentityAsync(Santos, new UserIdentity { Prenom = "diégo", Nom = "santos" })).Ok);
-        Assert.Equal("diego.santos@pompiersparis.fr", _mail.Identity(Santos).Email);
+        Assert.Equal("diego.santos@chimera.intradef", _mail.Identity(Santos).Email);
     }
 
     public void Dispose()

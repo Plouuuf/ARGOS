@@ -51,10 +51,10 @@ public sealed class McoStore(ApiClient api)
                 {
                     UnauthorizedAccessException => ex.Message,
                     InvalidOperationException when ex.Message.Contains("(404)") =>
-                        "Le serveur ARGOS n'est pas à jour : la MCO n'y est pas installée (mettre à jour le serveur du VPS).",
-                    InvalidOperationException => "Erreur du serveur ARGOS : " + ex.Message,
-                    HttpRequestException or TaskCanceledException => "Serveur ARGOS injoignable.",
-                    _ => "Réponse illisible du serveur ARGOS : " + ex.Message
+                        "Le serveur CHIMERA n'est pas à jour : la MCO n'y est pas installée (mettre à jour le serveur du VPS).",
+                    InvalidOperationException => "Erreur du serveur CHIMERA : " + ex.Message,
+                    HttpRequestException or TaskCanceledException => "Serveur CHIMERA injoignable.",
+                    _ => "Réponse illisible du serveur CHIMERA : " + ex.Message
                 };
             }
             Dispatcher.UIThread.Post(() => Changed?.Invoke());

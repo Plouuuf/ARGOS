@@ -48,7 +48,7 @@ public sealed class GardePrintViewModel : ViewModelBase
         Visa = feuille.IsValidated
             ? $"Validée par {feuille.ValidatedBy} le {feuille.ValidatedAt?.ToLocalTime():dd/MM/yyyy à HH:mm}"
             : "Feuille non validée (en préparation)";
-        PrintedAt = $"Édité le {DateTime.Now:dd/MM/yyyy à HH:mm} - ARGOS / SIGTAO";
+        PrintedAt = $"Édité le {DateTime.Now:dd/MM/yyyy à HH:mm} - CHIMERA / CONCERTO";
         PrintCommand = new RelayCommand(() => _ = PrintAsync(), () => !_busy);
         CloseCommand = new RelayCommand(() => _desktop.CloseWindow(_key));
     }

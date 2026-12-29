@@ -36,8 +36,8 @@ public sealed partial class ShellViewModel : ViewModelBase
     private bool _isPortrait;
     private string _timeText = string.Empty;
     private string _dateText = string.Empty;
-    private string _displayName = "ARGOS";
-    private string _subtitle = "Brigade de sapeurs-pompiers de Paris";
+    private string _displayName = "CHIMERA";
+    private string _subtitle = "Section Chimera";
     private Bitmap? _avatar;
     private bool _hasKnownAccount;
     private bool _sessionReady;
@@ -114,7 +114,7 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     public bool HasUpdateText => !string.IsNullOrWhiteSpace(UpdateText);
 
-    public string VersionText => "ARGOS " + BuildInfo.Label;
+    public string VersionText => "CHIMERA " + BuildInfo.Label;
 
     private async Task CheckUpdateAsync()
     {
@@ -131,13 +131,13 @@ public sealed partial class ShellViewModel : ViewModelBase
                 return;
             }
             var idle = Screen is ShellScreen.Boot or ShellScreen.Lock or ShellScreen.Login && !IsBusy;
-            if (idle) UpdateText = $"Mise à jour d'ARGOS ({info.Version})…";
+            if (idle) UpdateText = $"Mise à jour de CHIMERA ({info.Version})…";
             var error = await AppUpdater.InstallAsync(info);
             idle = Screen is ShellScreen.Boot or ShellScreen.Lock or ShellScreen.Login && !IsBusy;
             if (error is not null)
             {
                 if (idle || Desktop is null) UpdateText = error;
-                else Desktop.ShowNotification("Mise à jour d'ARGOS", error);
+                else Desktop.ShowNotification("Mise à jour de CHIMERA", error);
                 return;
             }
             if (idle)
@@ -149,8 +149,8 @@ public sealed partial class ShellViewModel : ViewModelBase
             }
             else
             {
-                Desktop?.ShowNotification("ARGOS mis à jour",
-                    $"{info.Version} est installée : elle s'ouvrira au prochain lancement d'ARGOS.");
+                Desktop?.ShowNotification("CHIMERA mis à jour",
+                    $"{info.Version} est installée : elle s'ouvrira au prochain lancement de CHIMERA.");
             }
         }
         catch
@@ -221,7 +221,7 @@ public sealed partial class ShellViewModel : ViewModelBase
     // ===== Fond d'écran changeant (bureau et écran de verrouillage) =====
 
     /// <summary>Photos du diaporama : paysage (ordinateur) et portrait (téléphone), dans le même ordre.</summary>
-    private static readonly string[] Wallpapers = ["", "-2", "-3", "-4", "-5", "-6", "-7", "-8", "-9", "-10", "-11", "-12"];
+    private static readonly string[] Wallpapers = [""];
     public static readonly TimeSpan WallpaperInterval = TimeSpan.FromMinutes(10);
     private int _wallpaperIndex;
     private Bitmap? _wallpaperA, _wallpaperB;
@@ -434,7 +434,7 @@ public sealed partial class ShellViewModel : ViewModelBase
             }
 
             // 2. Nouvelle connexion Discord dans le navigateur.
-            StatusText = "Connexion au serveur ARGOS…";
+            StatusText = "Connexion au serveur CHIMERA…";
             var start = await _auth.StartAsync(ct);
 
             var opened = OpenUrl is not null && await OpenUrl(new Uri(start.AuthorizeUrl));
@@ -458,7 +458,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         }
         catch (HttpRequestException)
         {
-            ErrorText = "Le serveur ARGOS est injoignable. Vérifie ta connexion internet.";
+            ErrorText = "Le serveur CHIMERA est injoignable. Vérifie ta connexion internet.";
         }
         catch (Exception ex)
         {
@@ -628,7 +628,7 @@ public sealed partial class ShellViewModel : ViewModelBase
             }
             else if (result.Reauthenticate)
             {
-                await ForceSignOutAsync(result.Error ?? "Ta session ARGOS a pris fin.");
+                await ForceSignOutAsync(result.Error ?? "Ta session CHIMERA a pris fin.");
             }
         }
         catch
@@ -641,7 +641,7 @@ public sealed partial class ShellViewModel : ViewModelBase
     {
         HasKnownAccount = true;
         DisplayName = user.DisplayName;
-        Subtitle = AccessLevels.HighestLabel(user.Levels) + " · BSPP";
+        Subtitle = AccessLevels.HighestLabel(user.Levels) + " · Section Chimera";
         Avatar = await ImageLoader.AvatarAsync(user.AvatarUrl) ?? Avatar;
     }
 
@@ -652,8 +652,8 @@ public sealed partial class ShellViewModel : ViewModelBase
         LoginProfile = null;
         OnPropertyChanged(nameof(HasLoginProfiles));
         OnPropertyChanged(nameof(ShowLoginProfiles));
-        DisplayName = "ARGOS";
-        Subtitle = "Brigade de sapeurs-pompiers de Paris";
+        DisplayName = "CHIMERA";
+        Subtitle = "Section Chimera";
         Avatar = null;
     }
 

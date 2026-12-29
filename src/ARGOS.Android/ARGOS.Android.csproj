@@ -12,7 +12,7 @@
     <!-- Pas « ARGOS.Android » : l'espace de noms entrerait en conflit avec « Android.* ». -->
     <RootNamespace>ArgosDroid</RootNamespace>
     <ApplicationId>fr.vdms.argos</ApplicationId>
-    <ApplicationTitle>ARGOS</ApplicationTitle>
+    <ApplicationTitle>CHIMERA</ApplicationTitle>
     <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
     <!-- Code de version Android (entier croissant) : 0.1.0 → 100, 1.2.3 → 10203. -->
     <ApplicationVersion>$([MSBuild]::Add($([MSBuild]::Add($([MSBuild]::Multiply($([System.Version]::Parse('$(Version)').Major), 10000)), $([MSBuild]::Multiply($([System.Version]::Parse('$(Version)').Minor), 100)))), $([System.Version]::Parse('$(Version)').Build)))</ApplicationVersion>

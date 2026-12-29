@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>ARGOS</string>
+	<string>CHIMERA</string>
 	<key>CFBundleName</key>
-	<string>ARGOS</string>
+	<string>CHIMERA</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>MinimumOSVersion</key>

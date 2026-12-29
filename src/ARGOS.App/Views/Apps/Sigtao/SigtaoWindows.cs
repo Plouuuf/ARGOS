@@ -8,7 +8,7 @@ namespace Argos.Views.Apps.Sigtao;
 /// <summary>Fenêtres de SIGTAO.</summary>
 public static class SigtaoWindows
 {
-    private static Avalonia.Media.Imaging.Bitmap Icon => ImageLoader.Asset("Icons/sigtao.png");
+    private static Avalonia.Media.Imaging.Bitmap Icon => ImageLoader.Asset("Icons/concerto.png");
 
     public static WindowSpec Dossier(DesktopViewModel desktop, string? id)
     {

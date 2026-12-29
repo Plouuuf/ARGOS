@@ -1,6 +1,10 @@
 namespace Argos.Shared.Contracts;
 
-/// <summary>Identifiants des applications du bureau ARGOS.</summary>
+/// <summary>
+/// Identifiants des applications du bureau CHIMERA.
+/// Les identifiants hérités d'ARGOS sont conservés pour ne pas perdre les données et les rôles :
+/// sigtao = CONCERTO, ilias = EUREKA, mail = OUTLOOK.
+/// </summary>
 public static class ArgosApps
 {
     public const string AdagioOde = "adagio-ode";
@@ -11,7 +15,15 @@ public static class ArgosApps
     public const string Mco = "mco";
     public const string Sigtao = "sigtao";
 
-    // Accessoires Windows (tous les utilisateurs d'ARGOS).
+    // Applications CHIMERA.
+    public const string Concerto = Sigtao;
+    public const string Eureka = Ilias;
+    public const string Outlook = Mail;
+    public const string Ordres = "ordres";   // OPÉRA
+    public const string Tak = "tak";
+    public const string Navigateur = "navigateur";
+
+    // Accessoires Windows (tous les utilisateurs de CHIMERA).
     public const string Explorateur = "explorateur";
     public const string BlocNotes = "bloc-notes";
     public const string Calculatrice = "calculatrice";

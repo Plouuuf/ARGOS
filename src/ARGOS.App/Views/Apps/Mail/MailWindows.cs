@@ -8,7 +8,7 @@ namespace Argos.Views.Apps.Mail;
 /// <summary>Fenêtres de la messagerie.</summary>
 public static class MailWindows
 {
-    private static Avalonia.Media.Imaging.Bitmap Icon => ImageLoader.Asset("Icons/mail.png");
+    private static Avalonia.Media.Imaging.Bitmap Icon => ImageLoader.Asset("Icons/outlook.png");
 
     public static WindowSpec Compose(DesktopViewModel desktop, MailComposeInit init)
     {

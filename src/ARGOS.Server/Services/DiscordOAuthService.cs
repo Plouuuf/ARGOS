@@ -43,7 +43,7 @@ public sealed class DiscordOAuthService(
     public string BuildAuthorizeUrl(string sessionId)
     {
         if (!IsConfigured)
-            throw new InvalidOperationException("Discord OAuth n'est pas configuré sur le serveur ARGOS.");
+            throw new InvalidOperationException("Discord OAuth n'est pas configuré sur le serveur CHIMERA.");
 
         var query = new Dictionary<string, string>
         {
@@ -82,9 +82,9 @@ public sealed class DiscordOAuthService(
             var user = identity.User;
             var appToken = sessions.Approve(state, user, SessionLifetime);
             persistentSessions.Save(appToken, user.UserId, user.DisplayName, token.RefreshToken);
-            logger.LogInformation("Connexion ARGOS autorisée pour {UserId} ({Display}), niveaux : {Levels}",
+            logger.LogInformation("Connexion CHIMERA autorisée pour {UserId} ({Display}), niveaux : {Levels}",
                 user.UserId, user.DisplayName, string.Join(", ", user.Levels));
-            return new(true, $"Accès à ARGOS autorisé pour {user.DisplayName}.", user.DisplayName);
+            return new(true, $"Accès à CHIMERA autorisé pour {user.DisplayName}.", user.DisplayName);
         }
         catch (Exception ex)
         {
@@ -250,7 +250,7 @@ public sealed class DiscordOAuthService(
         if (!levels.Contains(AccessLevels.Sapeur))
         {
             _users.TryRemove(discordUser.Id, out _);
-            return new(false, true, "Accès refusé : aucun de tes rôles Discord ne donne accès à ARGOS.", user);
+            return new(false, true, "Accès refusé : aucun de tes rôles Discord ne donne accès à CHIMERA.", user);
         }
 
         _users[discordUser.Id] = user;
@@ -265,7 +265,7 @@ public sealed class DiscordOAuthService(
     /// <summary>Développeur : tous les niveaux et toutes les applications, quels que soient ses rôles Discord.</summary>
     private List<string> DeveloperLevels()
     {
-        var apps = new[] { ArgosApps.AdagioOde, ArgosApps.AdagioRemise, ArgosApps.Efibi, ArgosApps.Ilias, ArgosApps.Mail, ArgosApps.Mco, ArgosApps.Sigtao }
+        var apps = new[] { ArgosApps.Concerto, ArgosApps.Eureka, ArgosApps.Outlook, ArgosApps.Ordres, ArgosApps.Tak, ArgosApps.Navigateur }
             .Concat(Options.AppRoles.Keys.Select(k => k.ToLowerInvariant()))
             .Select(AccessLevels.App);
         return new[]

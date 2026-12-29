@@ -110,11 +110,11 @@ public sealed class DiscordNotifierTests : IDisposable
         mail.Snapshot(Martin);
         // Boîte d'un profil secondaire du joueur 4.
         _db.SaveDoc(OdeDatabase.RemiseTables.MailProfiles, "4~d2", DateTimeOffset.UtcNow,
-            new MailProfile { UserId = "4~d2", Address = "lea.durand@pompiersparis.fr", Name = "CPL DURAND Léa" });
+            new MailProfile { UserId = "4~d2", Address = "lea.durand@chimera.intradef", Name = "CPL DURAND Léa" });
 
         var sent = await mail.SendAsync(Santos, new MailDraftRequest
         {
-            To = "martin@pompiersparis.fr; lea.durand@pompiersparis.fr", Cc = "santos@pompiersparis.fr", Subject = "Planning"
+            To = "martin@chimera.intradef; lea.durand@chimera.intradef", Cc = "santos@chimera.intradef", Subject = "Planning"
         });
         Assert.True(sent.Ok, sent.Error);
         Assert.Equal(2, await _notifier.FlushAsync());
@@ -123,7 +123,7 @@ public sealed class DiscordNotifierTests : IDisposable
         Assert.All(_messenger.Sent, s => Assert.StartsWith("📧 Nouveau mail de", s.Message.Title));
         Assert.All(_messenger.Sent, s => Assert.Contains("Planning", s.Message.Description));
         var secondaire = _messenger.Sent.Single(s => s.DiscordId == "4");
-        Assert.Contains("lea.durand@pompiersparis.fr", secondaire.Message.Description);
+        Assert.Contains("lea.durand@chimera.intradef", secondaire.Message.Description);
         Assert.DoesNotContain(_messenger.Sent, s => s.DiscordId == "1");
     }
 

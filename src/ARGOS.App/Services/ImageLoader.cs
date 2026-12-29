@@ -11,7 +11,7 @@ public static class ImageLoader
     private static readonly ConcurrentDictionary<string, Bitmap> Avatars = new(StringComparer.Ordinal);
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
 
-    /// <summary>Image intégrée, par chemin relatif à Assets (ex. « Icons/mail.png »).</summary>
+    /// <summary>Image intégrée, par chemin relatif à Assets (ex. « Icons/outlook.png »).</summary>
     public static Bitmap Asset(string relativePath)
         => Assets.GetOrAdd(relativePath, path =>
         {

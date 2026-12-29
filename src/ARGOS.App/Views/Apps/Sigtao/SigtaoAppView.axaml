@@ -13,7 +13,7 @@
         <StackPanel DockPanel.Dock="Top">
             <Border Background="#13294B" Padding="16,9">
                 <Grid ColumnDefinitions="Auto,12,*,Auto">
-                    <Image Source="avares://ARGOS.App/Assets/Icons/sigtao.png" Width="34" Height="34"/>
+                    <Image Source="avares://ARGOS.App/Assets/Icons/concerto.png" Width="34" Height="34"/>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center">
                         <TextBlock Text="SIGTAO" Foreground="White" FontSize="19" FontWeight="Bold"/>
                         <TextBlock Text="Brigade de sapeurs-pompiers de Paris · 2e Groupement · 17e Compagnie" Foreground="#AFC0D8" FontSize="11"/>
@@ -320,7 +320,7 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="4">
                                     <TextBlock Classes="label" Text="ADRESSE ÉLECTRONIQUE"/>
-                                    <TextBox Classes="sg" Text="{Binding AccountEmail}" Watermark="prenom.nom@pompiersparis.fr"/>
+                                    <TextBox Classes="sg" Text="{Binding AccountEmail}" Watermark="prenom.nom@chimera.intradef"/>
                                 </StackPanel>
                             </Grid>
                             <TextBlock Classes="label" Text="HABILITATIONS"/>

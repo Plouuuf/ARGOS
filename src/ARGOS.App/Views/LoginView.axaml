@@ -25,6 +25,15 @@
 
     <!-- Voile sombre sur le fond flouté, comme Windows 10. -->
     <Grid Background="#4D000000">
+        <!-- Marquage DIFFUSION RESTREINTE, en haut et en bas de l'écran de connexion -->
+        <Border VerticalAlignment="Top" Height="32" Background="#B3261E" ZIndex="10">
+            <TextBlock Text="DIFFUSION RESTREINTE" FontSize="13" FontWeight="Bold" LetterSpacing="4"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <Border VerticalAlignment="Bottom" Height="32" Background="#B3261E" ZIndex="10">
+            <TextBlock Text="DIFFUSION RESTREINTE" FontSize="13" FontWeight="Bold" LetterSpacing="4"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
         <StackPanel Classes.compact="{Binding IsCompact}"
                     IsVisible="{Binding ShowSignIn}"
                     HorizontalAlignment="Center"
@@ -32,12 +41,12 @@
                     Width="340"
                     Spacing="14">
 
-            <!-- Photo de profil (avatar Discord, ou logo ARGOS par défaut) -->
+            <!-- Photo de profil (avatar Discord, ou logo CHIMERA par défaut) -->
             <Border Name="AvatarFrame"
                     HorizontalAlignment="Center"
                     ClipToBounds="True">
                 <Panel>
-                    <!-- Sans compte connu : logo ARGOS à la place de la photo. -->
+                    <!-- Sans compte connu : logo CHIMERA à la place de la photo. -->
                     <Image Source="avares://ARGOS.App/Assets/argos-icon.png"
                            Stretch="Uniform"
                            IsVisible="{Binding !HasAvatar}"/>
@@ -89,6 +98,11 @@
                            TextWrapping="Wrap"/>
             </Border>
 
+            <Border Background="#2EB3261E" BorderBrush="#E0716A" BorderThickness="1" Padding="12,8">
+                <TextBlock Text="Système d'information à diffusion restreinte. Tout accès est tracé et réservé aux personnels habilités de la Section Chimera."
+                           FontSize="12" TextWrapping="Wrap" TextAlignment="Center" Foreground="#FFE1DE"/>
+            </Border>
+
             <Button Classes="flat link"
                     Content="Utiliser un autre compte Discord"
                     Command="{Binding UseOtherAccountCommand}"
@@ -96,7 +110,7 @@
                     Margin="0,8,0,0"/>
         </StackPanel>
 
-        <!-- Choix du profil : plusieurs personnages (dossiers SIGTAO) sur le même compte Discord -->
+        <!-- Choix du profil : plusieurs personnages (dossiers CONCERTO) sur le même compte Discord -->
         <Grid IsVisible="{Binding IsChoosingProfile}"
               HorizontalAlignment="Center"
               VerticalAlignment="Center"
@@ -208,7 +222,7 @@
         <Button Classes="flat corner"
                 HorizontalAlignment="Left"
                 VerticalAlignment="Bottom"
-                Margin="16"
+                Margin="16,16,16,44"
                 ToolTip.Tip="Verrouiller"
                 Command="{Binding BackToLockCommand}">
             <PathIcon Data="{StaticResource IconLock}" Width="20" Height="20" Foreground="White"/>
@@ -218,12 +232,15 @@
         <StackPanel Orientation="Horizontal"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Bottom"
-                    Margin="16">
-            <Border Width="48" Height="48" ToolTip.Tip="Réseau">
-                <PathIcon Data="{StaticResource IconNetwork}" Width="20" Height="20" Foreground="White"/>
+                    Margin="16,16,16,44">
+            <Border Height="48" Padding="12,0" ToolTip.Tip="Ethernet : INTRADEF">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconNetwork}" Width="20" Height="20" Foreground="White"/>
+                    <TextBlock Text="INTRADEF" FontSize="13" VerticalAlignment="Center"/>
+                </StackPanel>
             </Border>
             <Button Classes="flat corner"
-                    ToolTip.Tip="Quitter ARGOS"
+                    ToolTip.Tip="Quitter CHIMERA"
                     IsVisible="{Binding CanQuit}"
                     Command="{Binding QuitCommand}">
                 <PathIcon Data="{StaticResource IconPower}" Width="20" Height="20" Foreground="White"/>

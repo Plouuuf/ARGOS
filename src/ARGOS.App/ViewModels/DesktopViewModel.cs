@@ -126,7 +126,7 @@ public sealed partial class DesktopViewModel : ViewModelBase
         }
     }
 
-    public string NetworkTooltip => IsOnline ? "Serveur ARGOS : connecté" : "Serveur ARGOS : connexion en cours…";
+    public string NetworkTooltip => IsOnline ? "INTRADEF — Ethernet : connecté" : "INTRADEF — Ethernet : connexion en cours…";
 
     public string TrayTime
     {
@@ -327,7 +327,7 @@ public sealed partial class DesktopViewModel : ViewModelBase
         {
             case RealtimeTypes.Notify:
                 var app = message.AppId is null ? null : Apps.FirstOrDefault(a => a.Id == message.AppId);
-                ShowNotification(message.Title ?? "ARGOS", message.Text ?? string.Empty, app?.Icon);
+                ShowNotification(message.Title ?? "CHIMERA", message.Text ?? string.Empty, app?.Icon);
                 break;
 
             case RealtimeTypes.OdeChanged:
@@ -362,12 +362,6 @@ public sealed partial class DesktopViewModel : ViewModelBase
                 _ = ArgosSession.Current?.Printer.RefreshAsync();
                 break;
 
-            case RealtimeTypes.OpenCall when !string.IsNullOrWhiteSpace(message.Text):
-                // Décroché d'un 18 sur SIMCALL : la prise d'appel s'ouvre d'elle-même.
-                _ = ArgosSession.Current?.Ode.RefreshAsync();
-                OpenCall(message.Text!);
-                ShowNotification("Appel 18", "Prise d'appel ouverte.", Apps.FirstOrDefault(a => a.Id == ArgosApps.AdagioOde)?.Icon);
-                break;
         }
     }
 

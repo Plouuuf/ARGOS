@@ -30,7 +30,7 @@
         <Border DockPanel.Dock="Top" Background="#0078D4" Height="46" Padding="14,0">
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                    <Image Source="avares://ARGOS.App/Assets/Icons/mail.png" Width="26" Height="26"/>
+                    <Image Source="avares://ARGOS.App/Assets/Icons/outlook.png" Width="26" Height="26"/>
                     <TextBlock Text="Messagerie" Foreground="White" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 </StackPanel>
                 <TextBox Grid.Column="1" Text="{Binding Search}" Watermark="Rechercher dans le courrier et les contacts" MaxWidth="460" Margin="40,0"
@@ -135,7 +135,7 @@
                 <!-- Volet de lecture -->
                 <Panel Name="ReadingPane" Grid.Column="1">
                     <StackPanel IsVisible="{Binding NoSelection}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
-                        <Image Source="avares://ARGOS.App/Assets/Icons/mail.png" Width="64" Height="64" Opacity="0.35"/>
+                        <Image Source="avares://ARGOS.App/Assets/Icons/outlook.png" Width="64" Height="64" Opacity="0.35"/>
                         <TextBlock Text="Sélectionnez un élément à lire" FontSize="15" Foreground="#605E5C" HorizontalAlignment="Center"/>
                         <TextBlock Text="Rien n'est sélectionné" Classes="muted" HorizontalAlignment="Center"/>
                     </StackPanel>
@@ -202,7 +202,7 @@
                         <TextBlock Classes="lbl" Text="Nom" Margin="0,6,0,0"/>
                         <TextBox Classes="box" Text="{Binding EditedContact.Name}"/>
                         <TextBlock Classes="lbl" Text="Adresse électronique" Margin="0,6,0,0"/>
-                        <TextBox Classes="box" Text="{Binding EditedContact.Address}" Watermark="prenom.nom@pompiersparis.fr"/>
+                        <TextBox Classes="box" Text="{Binding EditedContact.Address}" Watermark="prenom.nom@chimera.intradef"/>
                         <TextBlock Classes="lbl" Text="Notes" Margin="0,6,0,0"/>
                         <TextBox Classes="box" Text="{Binding EditedContact.Notes}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="54"/>
                         <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">

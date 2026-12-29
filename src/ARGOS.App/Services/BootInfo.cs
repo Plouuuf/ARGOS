@@ -15,14 +15,14 @@ public static class BootInfo
 
     public static IEnumerable<BootLine> Lines()
     {
-        yield return new BootLine("ARGOS UEFI BIOS v2.17 - VAL-DE-MARNE SIMULATION", string.Empty, DelayMs: 420);
-        yield return new BootLine("Carte mère", "BSPP-WS 8000 (CTA Créteil)");
+        yield return new BootLine("CHIMERA UEFI BIOS v2.17 - VAL-DE-MARNE SIMULATION", string.Empty, DelayMs: 420);
+        yield return new BootLine("Carte mère", "CHIMERA-WS 8000 (Section Chimera)");
         yield return new BootLine("Processeur", $"{RuntimeInformation.ProcessArchitecture} - {Environment.ProcessorCount} cœurs détectés", DelayMs: 380);
         yield return new BootLine("Mémoire vive", $"{Memory()} Go - test mémoire OK", DelayMs: 520);
         yield return new BootLine("Stockage", Storage());
-        yield return new BootLine("Réseau", $"Carte Ethernet BSPP - serveur ARGOS {Server()}", DelayMs: 420);
+        yield return new BootLine("Réseau", $"Carte Ethernet INTRADEF - serveur CHIMERA {Server()}", DelayMs: 420);
         yield return new BootLine("Sécurité", "Secure Boot activé - TPM 2.0 prêt - poste whitelisté");
-        yield return new BootLine("Système", $"Windows 10 Professionnel - ARGOS {BuildInfo.Label}", DelayMs: 420);
+        yield return new BootLine("Système", $"Windows 10 Professionnel - CHIMERA {BuildInfo.Label}", DelayMs: 420);
     }
 
     private static string Memory()

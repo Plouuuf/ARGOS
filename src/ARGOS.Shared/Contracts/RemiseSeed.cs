@@ -131,7 +131,7 @@ public static class RemiseSeed
                 Dotation = DotationFor(e.Type),
                 CreatedAt = now,
                 UpdatedAt = now,
-                UpdatedBy = "ARGOS"
+                UpdatedBy = "CHIMERA"
             });
             index++;
         }

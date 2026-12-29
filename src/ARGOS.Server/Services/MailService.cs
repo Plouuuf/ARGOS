@@ -27,7 +27,7 @@ public sealed class MailService(OdeDatabase db, RealtimeHub hub, DiscordNotifier
         var address = record is null ? string.Empty : RecordAddress(record);
         var name = record is not null && !string.IsNullOrWhiteSpace(record.Nom) ? record.FullName
             : identity is { Complete: true } ? identity.FullName : user.DisplayName;
-        // Sans dossier SIGTAO : prenom.nom@pompiersparis.fr d'après l'identité saisie à la première connexion.
+        // Sans dossier SIGTAO : prenom.nom@chimera.intradef d'après l'identité saisie à la première connexion.
         if (address.Length == 0 && identity is { Complete: true })
             address = FreeAddress(MailAddresses.Build(identity.Prenom, identity.Nom), user.UserId);
         if (address.Length == 0)
@@ -77,7 +77,7 @@ public sealed class MailService(OdeDatabase db, RealtimeHub hub, DiscordNotifier
             if (changed)
             {
                 r.UpdatedAt = DateTimeOffset.UtcNow;
-                r.UpdatedBy = "ARGOS";
+                r.UpdatedBy = "CHIMERA";
                 db.SaveDoc(RemiseTables.Military, r.Id, r.UpdatedAt, r);
             }
         }

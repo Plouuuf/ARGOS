@@ -180,7 +180,7 @@
                         <Border Classes="row">
                             <Grid ColumnDefinitions="100,*">
                                 <TextBlock Classes="label" Text="Adresse"/>
-                                <TextBox Grid.Column="1" Classes="field" Text="{Binding EditedContact.Address}" Watermark="prenom.nom@pompiersparis.fr"/>
+                                <TextBox Grid.Column="1" Classes="field" Text="{Binding EditedContact.Address}" Watermark="prenom.nom@chimera.intradef"/>
                             </Grid>
                         </Border>
                         <Border Classes="row">

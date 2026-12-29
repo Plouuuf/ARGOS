@@ -14,8 +14,8 @@ internal static class OAuthPage
             : $"<p class=\"who\">Compte Discord : <strong>{WebUtility.HtmlEncode(displayName)}</strong></p>";
         var stateClass = success ? "ok" : "ko";
         var note = success
-            ? "Tu peux fermer cette page et revenir dans ARGOS : la session s'ouvre automatiquement."
-            : "Tu peux fermer cette page et revenir dans ARGOS.";
+            ? "Tu peux fermer cette page et revenir dans CHIMERA : la session s'ouvre automatiquement."
+            : "Tu peux fermer cette page et revenir dans CHIMERA.";
         var closeScript = success
             ? "<script>setTimeout(function(){try{window.open('','_self');window.close();}catch(e){}},1500);</script>"
             : string.Empty;
@@ -26,7 +26,7 @@ internal static class OAuthPage
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ARGOS · {{safeTitle}}</title>
+<title>CHIMERA · {{safeTitle}}</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -46,7 +46,7 @@ internal static class OAuthPage
 </head>
 <body>
   <main class="card {{stateClass}}">
-    <div class="brand"><span>■</span> ARGOS · BSPP · VDMS</div>
+    <div class="brand"><span>■</span> CHIMERA · SECTION CHIMERA</div>
     <div class="state">{{(success ? "CONNEXION AUTORISÉE" : "CONNEXION REFUSÉE")}}</div>
     <h1>{{safeTitle}}</h1>
     <p>{{safeMessage}}</p>

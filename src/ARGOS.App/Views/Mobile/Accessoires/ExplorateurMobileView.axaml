@@ -59,7 +59,7 @@
                             <StackPanel Spacing="6">
                                 <Grid ColumnDefinitions="Auto,*">
                                     <PathIcon Data="{StaticResource IconWindows}" Width="20" Height="20" Foreground="{DynamicResource AppAccent}" Margin="0,0,12,0"/>
-                                    <TextBlock Grid.Column="1" Classes="label" Text="Disque ARGOS (C:)"/>
+                                    <TextBlock Grid.Column="1" Classes="label" Text="Disque CHIMERA (C:)"/>
                                 </Grid>
                                 <ProgressBar MinWidth="0" Minimum="0" Maximum="1" Value="{Binding QuotaRatio}" Height="6" CornerRadius="3"
                                              Foreground="{DynamicResource AppAccent}" Background="#E5E5EA"/>

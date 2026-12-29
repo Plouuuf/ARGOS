@@ -124,7 +124,7 @@ public static class AppUpdater
         catch (UnauthorizedAccessException ex)
         {
             Log("Refusé : " + ex.Message);
-            return "Mise à jour impossible : ARGOS n'a pas le droit d'écrire dans son dossier. Déplace-le (Bureau, Documents…) ou mets-le à jour à la main.";
+            return "Mise à jour impossible : CHIMERA n'a pas le droit d'écrire dans son dossier. Déplace-le (Bureau, Documents…) ou mets-le à jour à la main.";
         }
         catch (Exception ex)
         {

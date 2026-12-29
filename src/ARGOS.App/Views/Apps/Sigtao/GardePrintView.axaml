@@ -25,7 +25,7 @@
                                 <TextBlock Text="2e Groupement · 17e Compagnie" FontSize="11" Foreground="#4A5868"/>
                                 <TextBlock Text="{Binding Centre, StringFormat='Centres de secours : {0}'}" FontSize="11" Foreground="#4A5868"/>
                             </StackPanel>
-                            <Image Grid.Column="1" Source="avares://ARGOS.App/Assets/Icons/sigtao.png" Width="46" Height="46"/>
+                            <Image Grid.Column="1" Source="avares://ARGOS.App/Assets/Icons/concerto.png" Width="46" Height="46"/>
                         </Grid>
                         <Border Height="3" Background="#C8102E"/>
                         <StackPanel HorizontalAlignment="Center" Spacing="2">

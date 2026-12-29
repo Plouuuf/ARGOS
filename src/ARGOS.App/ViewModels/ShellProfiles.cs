@@ -141,7 +141,7 @@ public sealed partial class ShellViewModel
     {
         LoginProfile = choice;
         DisplayName = choice.Name;
-        Subtitle = string.IsNullOrWhiteSpace(choice.Details) ? "BSPP" : choice.Details;
+        Subtitle = string.IsNullOrWhiteSpace(choice.Details) ? "Section Chimera" : choice.Details;
         if (choice.Photo is not null) Avatar = choice.Photo;
     }
 
@@ -208,7 +208,7 @@ public sealed partial class ShellViewModel
         }
         catch (HttpRequestException)
         {
-            ErrorText = "Le serveur ARGOS est injoignable. Vérifie ta connexion internet.";
+            ErrorText = "Le serveur CHIMERA est injoignable. Vérifie ta connexion internet.";
         }
         catch (Exception ex)
         {

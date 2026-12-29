@@ -62,8 +62,8 @@ public sealed class ProfileServiceTests : IDisposable
         // Chaque personnage a sa propre adresse et sa propre boîte.
         var mailA = _mail.Profile(plain).Address;
         var mailB = _mail.Profile(second).Address;
-        Assert.Equal("jean.dupont@pompiersparis.fr", mailA);
-        Assert.Equal("lea.martin@pompiersparis.fr", mailB);
+        Assert.Equal("jean.dupont@chimera.intradef", mailA);
+        Assert.Equal("lea.martin@chimera.intradef", mailB);
         var resolver = _mail.Resolver();
         Assert.Equal("42", resolver[mailA]);
         Assert.Equal("42~b", resolver[mailB]);

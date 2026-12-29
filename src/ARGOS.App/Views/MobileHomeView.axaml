@@ -78,7 +78,7 @@
                 <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                     <PathIcon Data="{StaticResource IconWindows}" Width="18" Height="18" Foreground="White" Margin="18,0"/>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Classes="white" Text="ARGOS" FontSize="14" FontWeight="SemiBold"/>
+                        <TextBlock Classes="white" Text="CHIMERA" FontSize="14" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding TrayTime}" Foreground="#BBBBBB" FontSize="12"/>
                     </StackPanel>
                     <Button Grid.Column="2" Classes="flat corner" Command="{Binding LockCommand}">
@@ -145,8 +145,8 @@
             <Border Background="White" Margin="20,0" HorizontalAlignment="Center" VerticalAlignment="Center"
                     Padding="26,22" BoxShadow="0 10 40 0 #80000000">
                 <StackPanel Spacing="10">
-                    <Image Source="avares://ARGOS.App/Assets/Icons/sigtao.png" Width="44" Height="44" HorizontalAlignment="Left"/>
-                    <TextBlock Text="Bienvenue dans ARGOS" FontSize="21" FontWeight="SemiBold" Foreground="#1F1F1F"/>
+                    <Image Source="avares://ARGOS.App/Assets/Icons/concerto.png" Width="44" Height="44" HorizontalAlignment="Left"/>
+                    <TextBlock Text="Bienvenue dans CHIMERA" FontSize="21" FontWeight="SemiBold" Foreground="#1F1F1F"/>
                     <TextBlock Text="Pour ta première connexion, indique ton identité. Elle sert à ton adresse de messagerie BSPP et à tes documents."
                                FontSize="13" Foreground="#605E5C" TextWrapping="Wrap"/>
                     <TextBlock Text="Prénom" FontSize="12.5" FontWeight="SemiBold" Foreground="#323130" Margin="0,6,0,0"/>

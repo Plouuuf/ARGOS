@@ -18,14 +18,14 @@
 
 [Setup]
 AppId={{6F1C2A57-3E4B-4D0A-9B8E-A7C1D2E3F405}
-AppName=ARGOS
+AppName=CHIMERA
 AppVersion={#AppVersion} (build {#AppBuild})
-AppVerName=ARGOS {#AppVersion} (build {#AppBuild})
+AppVerName=CHIMERA {#AppVersion} (build {#AppBuild})
 VersionInfoVersion={#AppVersion}.{#AppBuild}
-AppPublisher=VAL-DE-MARNE SIMULATION
-AppCopyright=© 2026 VAL-DE-MARNE SIMULATION
+AppPublisher=SECTION CHIMERA
+AppCopyright=© 2026 SECTION CHIMERA
 DefaultDirName={localappdata}\Programs\ARGOS
-DefaultGroupName=ARGOS
+DefaultGroupName=CHIMERA
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -34,7 +34,7 @@ OutputDir={#OutputDir}
 OutputBaseFilename=ARGOS-Setup
 SetupIconFile=..\..\src\ARGOS.Desktop\Assets\ARGOS.ico
 UninstallDisplayIcon={app}\ARGOS.exe
-UninstallDisplayName=ARGOS
+UninstallDisplayName=CHIMERA
 WizardStyle=modern
 WizardImageFile=wizard.bmp
 WizardSmallImageFile=wizard-small.bmp
@@ -47,7 +47,7 @@ RestartApplications=no
 Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "Créer un raccourci ARGOS sur le Bureau"; GroupDescription: "Raccourcis :"
+Name: "desktopicon"; Description: "Créer un raccourci CHIMERA sur le Bureau"; GroupDescription: "Raccourcis :"
 
 [Files]
 Source: "{#SourceExe}"; DestDir: "{app}"; DestName: "ARGOS.exe"; Flags: ignoreversion
@@ -62,8 +62,8 @@ Type: files; Name: "{app}\ARGOS.old.exe"
 Type: files; Name: "{app}\ARGOS.new.exe"
 
 [Icons]
-Name: "{autoprograms}\ARGOS"; Filename: "{app}\ARGOS.exe"; Comment: "ARGOS - poste de travail BSPP (VDMS)"
-Name: "{autodesktop}\ARGOS"; Filename: "{app}\ARGOS.exe"; Comment: "ARGOS - poste de travail BSPP (VDMS)"; Tasks: desktopicon
+Name: "{autoprograms}\CHIMERA"; Filename: "{app}\ARGOS.exe"; Comment: "CHIMERA - poste de travail Section Chimera"
+Name: "{autodesktop}\CHIMERA"; Filename: "{app}\ARGOS.exe"; Comment: "CHIMERA - poste de travail Section Chimera"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\ARGOS.exe"; Description: "Lancer ARGOS"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\ARGOS.exe"; Description: "Lancer CHIMERA"; Flags: nowait postinstall skipifsilent

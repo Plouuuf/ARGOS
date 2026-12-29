@@ -61,8 +61,7 @@ public sealed class SigtaoService(OdeDatabase db, RealtimeHub hub, DiscordNotifi
 
     private static readonly (string Id, string Label)[] AppCatalogLabels =
     [
-        (ArgosApps.AdagioOde, "ADAGIO ODE"), (ArgosApps.AdagioRemise, "ADAGIO REMISE"), (ArgosApps.Efibi, "eFIBI"),
-        (ArgosApps.Ilias, "ILIAS"), (ArgosApps.Mail, "Mail"), (ArgosApps.Mco, "MCO"), (ArgosApps.Sigtao, "SIGTAO")
+        (ArgosApps.Concerto, "CONCERTO"), (ArgosApps.Eureka, "EUREKA"), (ArgosApps.Tak, "TAK"), (ArgosApps.Ordres, "OPÉRA")
     ];
 
     public SigtaoSnapshot Snapshot(ArgosUserDto user)
@@ -79,7 +78,7 @@ public sealed class SigtaoService(OdeDatabase db, RealtimeHub hub, DiscordNotifi
             if (nom.Length == 0) continue;
             m.Nom = nom;
             m.UpdatedAt = DateTimeOffset.UtcNow;
-            m.UpdatedBy = "ARGOS";
+            m.UpdatedBy = "CHIMERA";
             db.SaveDoc(RemiseTables.Military, m.Id, m.UpdatedAt, m);
             Journal(user, SigtaoJournal.DossierModifie, m.FullName, "nom repris du pseudo Discord");
         }

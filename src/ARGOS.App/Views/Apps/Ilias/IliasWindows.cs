@@ -6,7 +6,7 @@ namespace Argos.Views.Apps.Ilias;
 
 public static class IliasWindows
 {
-    private static Avalonia.Media.Imaging.Bitmap Icon => ImageLoader.Asset("Icons/ilias.png");
+    private static Avalonia.Media.Imaging.Bitmap Icon => ImageLoader.Asset("Icons/eureka.png");
 
     /// <summary>Ouverture des documents depuis les fenêtres de formation (fournie par l'application ILIAS ouverte).</summary>
     public static Func<string, Task>? DocumentOpener { get; set; }

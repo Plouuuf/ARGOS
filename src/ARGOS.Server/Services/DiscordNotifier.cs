@@ -50,7 +50,7 @@ public sealed class DiscordBotMessenger(IOptionsMonitor<DiscordOAuthOptions> opt
     public async Task<DirectMessageResult> SendAsync(string discordId, DiscordDirectMessage message, CancellationToken ct = default)
     {
         if (!IsConfigured)
-            return new(false, "Le bot Discord ARGOS n'est pas configuré sur le serveur.");
+            return new(false, "Le bot Discord CHIMERA n'est pas configuré sur le serveur.");
         if (string.IsNullOrWhiteSpace(discordId) || !discordId.All(char.IsAsciiDigit))
             return new(false, "Identifiant Discord invalide.");
         try
@@ -66,7 +66,7 @@ public sealed class DiscordBotMessenger(IOptionsMonitor<DiscordOAuthOptions> opt
                     ["title"] = Limit(message.Title, 256),
                     ["description"] = Limit(message.Description, 300),
                     ["color"] = message.Color,
-                    ["footer"] = new { text = "ARGOS · VDMS" },
+                    ["footer"] = new { text = "CHIMERA · VDMS" },
                     ["timestamp"] = DateTimeOffset.UtcNow.ToString("O")
                 };
                 var payload = new Dictionary<string, object>
@@ -154,12 +154,12 @@ public sealed class DiscordBotMessenger(IOptionsMonitor<DiscordOAuthOptions> opt
         {
             logger.LogDebug("Bot Discord : {DiscordId} n'accepte pas les messages privés (50007).", discordId);
             return new(false, "Discord refuse le message : autorise les messages privés des membres du serveur VDMS "
-                              + "(paramètres de confidentialité du serveur) et vérifie que le bot ARGOS est bien sur ce serveur.");
+                              + "(paramètres de confidentialité du serveur) et vérifie que le bot CHIMERA est bien sur ce serveur.");
         }
         if (status == HttpStatusCode.Unauthorized)
         {
             logger.LogWarning("Bot Discord : jeton refusé (401). Vérifier Discord:BotToken dans appsettings.Local.json.");
-            return new(false, "Le jeton du bot Discord ARGOS est refusé par Discord.");
+            return new(false, "Le jeton du bot Discord CHIMERA est refusé par Discord.");
         }
         if (status == HttpStatusCode.TooManyRequests)
         {
@@ -282,10 +282,10 @@ public sealed class DiscordNotifier : BackgroundService
     public async Task<OdeResult> SendTestAsync(ArgosUserDto user, CancellationToken ct = default)
     {
         if (!_messenger.IsConfigured)
-            return new(false, "Le bot Discord ARGOS n'est pas encore configuré sur le serveur : contacte un administrateur.");
+            return new(false, "Le bot Discord CHIMERA n'est pas encore configuré sur le serveur : contacte un administrateur.");
         var result = await _messenger.SendAsync(user.DiscordId, new DiscordDirectMessage(
             "🔔 Notification de test",
-            $"Bonjour {user.DisplayName}, les notifications ARGOS arrivent bien dans tes messages privés Discord.",
+            $"Bonjour {user.DisplayName}, les notifications CHIMERA arrivent bien dans tes messages privés Discord.",
             ColorOf(NotificationKind.Test)), ct);
         return result.Ok ? new(true) : new(false, result.Error ?? "L'envoi du message privé a échoué.");
     }

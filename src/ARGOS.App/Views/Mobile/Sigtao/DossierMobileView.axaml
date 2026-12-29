@@ -157,7 +157,7 @@
                             <Border Classes="row">
                                 <Grid ColumnDefinitions="Auto,*">
                                     <TextBlock Classes="label" Text="Courriel"/>
-                                    <TextBox Grid.Column="1" Classes="field" Text="{Binding Record.Email}" Watermark="prenom.nom@pompiersparis.fr" HorizontalContentAlignment="Right" Margin="12,0,0,0"/>
+                                    <TextBox Grid.Column="1" Classes="field" Text="{Binding Record.Email}" Watermark="prenom.nom@chimera.intradef" HorizontalContentAlignment="Right" Margin="12,0,0,0"/>
                                 </Grid>
                             </Border>
                             <Border Classes="row">

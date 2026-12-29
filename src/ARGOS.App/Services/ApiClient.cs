@@ -26,7 +26,7 @@ public sealed class ApiClient(string token)
         using var response = await _http.SendAsync(Request(HttpMethod.Get, path), ct);
         await EnsureSuccessAsync(response, ct);
         return await response.Content.ReadFromJsonAsync<T>(JsonOptions, ct)
-               ?? throw new InvalidDataException("Réponse vide du serveur ARGOS.");
+               ?? throw new InvalidDataException("Réponse vide du serveur CHIMERA.");
     }
 
     /// <summary>Contenu binaire (document ILIAS, pièce jointe).</summary>
@@ -42,7 +42,7 @@ public sealed class ApiClient(string token)
         using var response = await _http.SendAsync(Request(HttpMethod.Post, path, body ?? new { }), ct);
         await EnsureSuccessAsync(response, ct);
         return await response.Content.ReadFromJsonAsync<T>(JsonOptions, ct)
-               ?? throw new InvalidDataException("Réponse vide du serveur ARGOS.");
+               ?? throw new InvalidDataException("Réponse vide du serveur CHIMERA.");
     }
 
     /// <summary>Action ODE : renvoie toujours un <see cref="OdeResult"/>, avec le message d'erreur du serveur si refusée.</summary>
@@ -74,7 +74,7 @@ public sealed class ApiClient(string token)
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            return new OdeResult(false, "Serveur ARGOS injoignable. Réessaie dans un instant.");
+            return new OdeResult(false, "Serveur CHIMERA injoignable. Réessaie dans un instant.");
         }
     }
 
@@ -85,6 +85,6 @@ public sealed class ApiClient(string token)
         if (response.StatusCode == HttpStatusCode.Unauthorized)
             throw new UnauthorizedAccessException("Session expirée : reconnecte-toi.");
         var text = await response.Content.ReadAsStringAsync(ct);
-        throw new InvalidOperationException($"Erreur du serveur ARGOS ({(int)response.StatusCode}). {text}");
+        throw new InvalidOperationException($"Erreur du serveur CHIMERA ({(int)response.StatusCode}). {text}");
     }
 }

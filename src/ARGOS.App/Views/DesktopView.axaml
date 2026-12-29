@@ -89,7 +89,7 @@
                             <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <Image Source="{Binding Icon}" Width="16" Height="16" IsVisible="{Binding HasIcon}"/>
-                                    <TextBlock Classes="white" Text="ARGOS" FontSize="12" Opacity="0.8"/>
+                                    <TextBlock Classes="white" Text="CHIMERA" FontSize="12" Opacity="0.8"/>
                                 </StackPanel>
                                 <Button Grid.Column="1" Classes="flat tray" Height="24" Width="24"
                                         Command="{Binding DismissCommand}" ToolTip.Tip="Fermer">
@@ -189,7 +189,7 @@
                                 <StackPanel Spacing="6"><PathIcon Data="{StaticResource IconSettings}" Width="16" Height="16"/><TextBlock Text="Éclairage nocturne" FontSize="11" TextWrapping="Wrap"/></StackPanel>
                             </ToggleButton>
                             <ToggleButton Classes="quick" IsChecked="{Binding IsOnline, Mode=OneWay}" IsHitTestVisible="False">
-                                <StackPanel Spacing="6"><PathIcon Data="{StaticResource IconNetwork}" Width="16" Height="16"/><TextBlock Text="Réseau ARGOS" FontSize="11" TextWrapping="Wrap"/></StackPanel>
+                                <StackPanel Spacing="6"><PathIcon Data="{StaticResource IconNetwork}" Width="16" Height="16"/><TextBlock Text="INTRADEF" FontSize="11" TextWrapping="Wrap"/></StackPanel>
                             </ToggleButton>
                             <Button Classes="flat quick" Command="{Binding OpenSettingsCommand}">
                                 <StackPanel Spacing="6"><PathIcon Data="{StaticResource IconSettings}" Width="16" Height="16" Foreground="White"/><TextBlock Classes="white" Text="Tous les paramètres" FontSize="11" TextWrapping="Wrap"/></StackPanel>
@@ -241,7 +241,7 @@
 
                     <!-- Rail gauche : profil, verrouiller, se déconnecter -->
                     <DockPanel>
-                        <Button DockPanel.Dock="Top" Classes="flat rail" ToolTip.Tip="ARGOS">
+                        <Button DockPanel.Dock="Top" Classes="flat rail" ToolTip.Tip="CHIMERA">
                             <PathIcon Data="{StaticResource IconMenu}" Width="16" Height="16" Foreground="White"/>
                         </Button>
                         <StackPanel DockPanel.Dock="Bottom" VerticalAlignment="Bottom">
@@ -335,7 +335,7 @@
 
                     <!-- Vignettes -->
                     <StackPanel Grid.Column="2" Margin="8,14,12,12">
-                        <TextBlock Classes="white" Text="Applications BSPP" FontSize="13" Margin="2,0,0,10"/>
+                        <TextBlock Classes="white" Text="Applications" FontSize="13" Margin="2,0,0,10"/>
                         <ItemsControl ItemsSource="{Binding Apps}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -480,8 +480,8 @@
             <Border Background="White" Width="420" HorizontalAlignment="Center" VerticalAlignment="Center"
                     Padding="26,22" BoxShadow="0 10 40 0 #80000000">
                 <StackPanel Spacing="10">
-                    <Image Source="avares://ARGOS.App/Assets/Icons/sigtao.png" Width="44" Height="44" HorizontalAlignment="Left"/>
-                    <TextBlock Text="Bienvenue dans ARGOS" FontSize="21" FontWeight="SemiBold" Foreground="#1F1F1F"/>
+                    <Image Source="avares://ARGOS.App/Assets/Icons/concerto.png" Width="44" Height="44" HorizontalAlignment="Left"/>
+                    <TextBlock Text="Bienvenue dans CHIMERA" FontSize="21" FontWeight="SemiBold" Foreground="#1F1F1F"/>
                     <TextBlock Text="Pour ta première connexion, indique ton identité. Elle sert à ton adresse de messagerie BSPP et à tes documents."
                                FontSize="13" Foreground="#605E5C" TextWrapping="Wrap"/>
                     <TextBlock Text="Prénom" FontSize="12.5" FontWeight="SemiBold" Foreground="#323130" Margin="0,6,0,0"/>

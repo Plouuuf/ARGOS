@@ -616,7 +616,7 @@ public sealed class RemiseService(OdeDatabase db, OdeService ode, RealtimeHub hu
     // ===== Fin de garde : les engins non armés redeviennent disponibles =====
 
     /// <summary>Utilisateur technique des actions automatiques (relève de garde).</summary>
-    private static readonly ArgosUserDto Releve = new("argos", "ARGOS (relève de garde)", null, []);
+    private static readonly ArgosUserDto Releve = new("argos", "CHIMERA (relève de garde)", null, []);
 
     private static readonly TimeZoneInfo Paris = FindParis();
 

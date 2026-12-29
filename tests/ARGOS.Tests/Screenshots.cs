@@ -126,13 +126,11 @@ public class Screenshots
     }
 
     [AvaloniaFact]
-    public void Application_ODE_et_bureau()
+    public void Bureau_et_Windows()
     {
         var desktop = new DesktopViewModel(new ArgosUserDto("1", "Bertier", null, [AccessLevels.Sapeur]), null, () => { }, () => { });
-        Capture(new OdeAppView { DataContext = new OdeAppViewModel(desktop) }, 980, 640, "adagio-ode");
-        Capture(new CreateOdeView { DataContext = new CreateOdeViewModel(desktop, null, null, "ROUGE") }, 1020, 730, "creation-ode");
-
-        desktop.OpenApp(desktop.Apps.First(a => a.Id == ArgosApps.AdagioOde));
+        Capture(new DesktopView { DataContext = desktop }, 1440, 900, "bureau-vide");
+        desktop.OpenApp(desktop.Apps.First(a => a.Id == ArgosApps.Concerto));
         Capture(new DesktopView { DataContext = desktop }, 1440, 900, "bureau");
 
         // Windows 10 : recherche, vue des tâches, centre de notifications, menu Démarrer.
@@ -150,7 +148,7 @@ public class Screenshots
         Capture(new DesktopView { DataContext = desktop }, 1440, 900, "windows-centre-notifications");
         desktop.IsActionCenterOpen = false;
         desktop.ToggleStartMenuCommand.Execute(null);
-        desktop.StartSearch = "mail";
+        desktop.StartSearch = "outlook";
         Assert.Single(desktop.StartResults);
         Capture(new DesktopView { DataContext = desktop }, 1440, 900, "windows-menu-demarrer");
 
@@ -173,6 +171,8 @@ public class Screenshots
         }
         Assert.True(vm.IsLockScreen);
         Capture(shell, 1440, 900, "verrouillage");
+        vm.ShowLogin();
+        Capture(shell, 1440, 900, "connexion");
     }
 }
 
@@ -389,7 +389,7 @@ public class SigtaoScreenshots
             {
                 Id = "m1", Nom = "Santos", Prenom = "Diego", Grade = "Sergent", Nid = "1234567", Unite = "17e Cie", Affectation = "CRET",
                 Section = "2e section", Fonction = "Chef d'agrès VSAV", ArrivalDate = now.AddYears(-4).AddMonths(-3), DiscordUserId = "1",
-                Email = "diego.santos@pompiersparis.fr", Telephone = "01 45 17 00 00",
+                Email = "diego.santos@chimera.intradef", Telephone = "01 45 17 00 00",
                 Entries =
                 [
                     new DossierEntry { Kind = DossierKinds.Promotion, Title = "Sergent", Date = now.AddYears(-1), By = "Leroy" },
@@ -681,31 +681,31 @@ public class MailScreenshots
         try
         {
             var now = DateTimeOffset.Now;
-            var me = "diego.santos@pompiersparis.fr";
+            var me = "diego.santos@chimera.intradef";
             Argos.Services.ArgosSession.Current.Mail.Apply(new MailSnapshot
             {
                 Address = me, Name = "Sgt SANTOS Diego", Signature = "Sgt SANTOS Diego\nChef d'agrès VSAV - CS Créteil",
                 Items =
                 [
-                    new() { Id = "i1", OwnerId = "1", Folder = MailFolders.Reception, From = "marc.leroy@pompiersparis.fr", FromName = "Cne LEROY Marc",
-                        To = [me, "paul.martin@pompiersparis.fr"], Cc = ["chef.cs@pompiersparis.fr"], Subject = "Planning de garde - semaine 45",
+                    new() { Id = "i1", OwnerId = "1", Folder = MailFolders.Reception, From = "marc.leroy@chimera.intradef", FromName = "Cne LEROY Marc",
+                        To = [me, "paul.martin@chimera.intradef"], Cc = ["chef.cs@chimera.intradef"], Subject = "Planning de garde - semaine 45",
                         Body = "Bonjour à tous,\n\nVous trouverez ci-joint le **planning de garde** de la semaine 45.\n- Relève à *7h30*\n- Rassemblement __obligatoire__ à 8h\n\nCordialement,\nCne LEROY",
                         Importance = MailImportance.Haute, SentAt = now.AddMinutes(-25), UpdatedAt = now,
                         Attachments = [new() { Id = "a1", Name = "planning-s45.pdf", Size = 182_000 }] },
-                    new() { Id = "i2", OwnerId = "1", Folder = MailFolders.Reception, From = "paul.martin@pompiersparis.fr", FromName = "Cpl MARTIN Paul",
+                    new() { Id = "i2", OwnerId = "1", Folder = MailFolders.Reception, From = "paul.martin@chimera.intradef", FromName = "Cpl MARTIN Paul",
                         To = [me], Subject = "Échange de garde", Body = "Salut, tu serais d'accord pour échanger samedi contre dimanche ?",
                         Read = true, Flagged = true, SentAt = now.AddDays(-1), UpdatedAt = now },
                     new() { Id = "i3", OwnerId = "1", Folder = MailFolders.Envoyes, From = me, FromName = "Sgt SANTOS Diego",
-                        To = ["marc.leroy@pompiersparis.fr"], Subject = "CR intervention 210-593", Body = "Mon capitaine,\nci-joint le compte-rendu.", Read = true,
+                        To = ["marc.leroy@chimera.intradef"], Subject = "CR intervention 210-593", Body = "Mon capitaine,\nci-joint le compte-rendu.", Read = true,
                         SentAt = now.AddDays(-2), UpdatedAt = now },
                     new() { Id = "i4", OwnerId = "1", Folder = MailFolders.Brouillons, From = me, To = [], Subject = "Demande de stage", Body = "Brouillon…",
                         Read = true, UpdatedAt = now }
                 ],
-                Contacts = [new() { Id = "c1", OwnerId = "1", Name = "Secrétariat CS Créteil", Address = "secretariat.cret@pompiersparis.fr" }],
+                Contacts = [new() { Id = "c1", OwnerId = "1", Name = "Secrétariat CS Créteil", Address = "secretariat.cret@chimera.intradef" }],
                 Directory =
                 [
-                    new() { Address = "marc.leroy@pompiersparis.fr", Name = "Cne LEROY Marc", Fonction = "Commandant d'unité", Unite = "17e Cie" },
-                    new() { Address = "paul.martin@pompiersparis.fr", Name = "Cpl MARTIN Paul", Fonction = "Conducteur VSAV", Unite = "17e Cie" },
+                    new() { Address = "marc.leroy@chimera.intradef", Name = "Cne LEROY Marc", Fonction = "Commandant d'unité", Unite = "17e Cie" },
+                    new() { Address = "paul.martin@chimera.intradef", Name = "Cpl MARTIN Paul", Fonction = "Conducteur VSAV", Unite = "17e Cie" },
                     new() { Address = me, Name = "Sgt SANTOS Diego", Fonction = "Chef d'agrès VSAV", Unite = "17e Cie" }
                 ]
             });
@@ -721,7 +721,7 @@ public class MailScreenshots
 
             var compose = new Argos.ViewModels.Mail.MailComposeViewModel(desktop, "k", new Argos.ViewModels.Mail.MailComposeInit
             {
-                To = "marc.leroy@pompiersparis.fr", Subject = "RE: Planning de garde - semaine 45",
+                To = "marc.leroy@chimera.intradef", Subject = "RE: Planning de garde - semaine 45",
                 Body = "Bien reçu mon capitaine.\n\nSgt SANTOS Diego" + MailCompose.Quote(Argos.Services.ArgosSession.Current.Mail.Find("i1")!),
                 Attachments = [new() { Id = "a1", Name = "planning-s45.pdf", Size = 182_000 }]
             }, autoSave: false);

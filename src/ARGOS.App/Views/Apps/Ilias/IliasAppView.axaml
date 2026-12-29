@@ -12,7 +12,7 @@
         <Border Background="#2D4053">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="16,16,16,18" Spacing="4">
-                    <Image Source="avares://ARGOS.App/Assets/Icons/ilias.png" Width="48" Height="48" HorizontalAlignment="Left"/>
+                    <Image Source="avares://ARGOS.App/Assets/Icons/eureka.png" Width="48" Height="48" HorizontalAlignment="Left"/>
                     <TextBlock Text="ILIAS" Foreground="White" FontSize="18" FontWeight="Bold"/>
                     <TextBlock Text="Formation et documentation BSPP" Foreground="#AFC0D0" FontSize="11" TextWrapping="Wrap"/>
                 </StackPanel>

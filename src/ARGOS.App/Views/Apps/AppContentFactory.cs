@@ -1,20 +1,12 @@
 using Argos.Shared.Contracts;
 using Argos.ViewModels;
-using Argos.ViewModels.Ode;
-using Argos.ViewModels.Efibi;
 using Argos.ViewModels.Ilias;
 using Argos.ViewModels.Mail;
 using Argos.ViewModels.Accessoires;
-using Argos.ViewModels.Mco;
-using Argos.ViewModels.Remise;
 using Argos.ViewModels.Sigtao;
-using Argos.Views.Apps.Ode;
-using Argos.Views.Apps.Efibi;
 using Argos.Views.Apps.Ilias;
 using Argos.Views.Apps.Mail;
 using Argos.Views.Apps.Accessoires;
-using Argos.Views.Apps.Mco;
-using Argos.Views.Apps.Remise;
 using Argos.Views.Apps.Sigtao;
 using Avalonia.Controls;
 
@@ -32,10 +24,6 @@ public static class AppContentFactory
     /// <summary>Version iPhone dédiée (Views/Mobile), quand elle existe ; sinon la vue bureau est adaptée automatiquement.</summary>
     private static Control? CreateMobile(AppTileViewModel app, DesktopViewModel desktop) => app.Id switch
     {
-        ArgosApps.AdagioOde => new Argos.Views.Mobile.Ode.OdeMobileView { DataContext = new OdeAppViewModel(desktop) },
-        ArgosApps.Mco => new Argos.Views.Mobile.Mco.McoMobileView { DataContext = new McoAppViewModel(desktop) },
-        ArgosApps.AdagioRemise => new Argos.Views.Mobile.Remise.RemiseMobileView { DataContext = new RemiseAppViewModel(desktop) },
-        ArgosApps.Efibi => new Argos.Views.Mobile.Efibi.EfibiMobileView { DataContext = new EfibiAppViewModel(desktop) },
         ArgosApps.Ilias => new Argos.Views.Mobile.Ilias.IliasMobileView { DataContext = new IliasAppViewModel(desktop) },
         ArgosApps.Sigtao => new Argos.Views.Mobile.Sigtao.SigtaoMobileView { DataContext = new SigtaoAppViewModel(desktop) },
         ArgosApps.Mail => new Argos.Views.Mobile.Mail.MailMobileView { DataContext = new MailAppViewModel(desktop) },
@@ -50,13 +38,9 @@ public static class AppContentFactory
 
     private static Control CreateDesktop(AppTileViewModel app, DesktopViewModel desktop) => app.Id switch
     {
-        ArgosApps.AdagioOde => new OdeAppView { DataContext = new OdeAppViewModel(desktop) },
-        ArgosApps.Efibi => new EfibiAppView { DataContext = new EfibiAppViewModel(desktop) },
         ArgosApps.Ilias => new IliasAppView { DataContext = new IliasAppViewModel(desktop) },
         ArgosApps.Mail => new MailAppView { DataContext = new MailAppViewModel(desktop) },
         ArgosApps.Sigtao => new SigtaoAppView { DataContext = new SigtaoAppViewModel(desktop) },
-        ArgosApps.Mco => new McoAppView { DataContext = new McoAppViewModel(desktop) },
-        ArgosApps.AdagioRemise => new RemiseAppView { DataContext = new RemiseAppViewModel(desktop) },
         ArgosApps.Explorateur => new ExplorateurView { DataContext = new ExplorateurViewModel(desktop) },
         ArgosApps.BlocNotes => new BlocNotesView { DataContext = new BlocNotesViewModel(desktop, app.Id, null) },
         ArgosApps.Calculatrice => new CalculatriceView { DataContext = new CalculatriceViewModel() },

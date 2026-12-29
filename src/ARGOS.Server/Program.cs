@@ -32,7 +32,7 @@ public static class Program
         // Secrets locaux (non versionnés) : appsettings.Local.json à côté de l'exécutable.
         builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
 
-        builder.Services.Configure<ArgosServerOptions>(builder.Configuration.GetSection("ARGOS"));
+        builder.Services.Configure<ArgosServerOptions>(builder.Configuration.GetSection("CHIMERA"));
         builder.Services.Configure<DiscordOAuthOptions>(builder.Configuration.GetSection("Discord"));
         builder.Services.AddSingleton<AuthSessionStore>();
         builder.Services.AddSingleton<PersistentDiscordSessionStore>();
@@ -76,7 +76,7 @@ public static class Program
 
         app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(15) });
 
-        app.MapGet("/", () => Results.Ok(new { service = "ARGOS Server", status = "online" }));
+        app.MapGet("/", () => Results.Ok(new { service = "CHIMERA Server", status = "online" }));
         app.MapGet("/health", (RealtimeHub hub) => Results.Ok(new
         {
             status = "ok",
@@ -98,7 +98,7 @@ public static class Program
         app.MapPost("/auth/discord/session", (DiscordOAuthService oauth, AuthSessionStore sessions) =>
         {
             if (!oauth.IsConfigured)
-                return Results.Problem("La connexion Discord n'est pas configurée sur le serveur ARGOS.", statusCode: 503);
+                return Results.Problem("La connexion Discord n'est pas configurée sur le serveur CHIMERA.", statusCode: 503);
             var session = sessions.CreateSession();
             return Results.Ok(new AuthSessionStartResponse(session.Id, oauth.BuildAuthorizeUrl(session.Id), session.ExpiresAt));
         });
@@ -134,11 +134,11 @@ public static class Program
             if (!string.IsNullOrWhiteSpace(error))
             {
                 if (!string.IsNullOrWhiteSpace(state)) sessions.Deny(state, "Connexion Discord annulée.");
-                return Html(OAuthPage.Build("Connexion annulée", "La connexion Discord a été annulée. Tu peux revenir dans ARGOS.", false, null));
+                return Html(OAuthPage.Build("Connexion annulée", "La connexion Discord a été annulée. Tu peux revenir dans CHIMERA.", false, null));
             }
 
             if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(state))
-                return Html(OAuthPage.Build("Connexion impossible", "La demande est invalide ou expirée. Relance la connexion depuis ARGOS.", false, null), 400);
+                return Html(OAuthPage.Build("Connexion impossible", "La demande est invalide ou expirée. Relance la connexion depuis CHIMERA.", false, null), 400);
 
             var result = await oauth.CompleteAsync(code, state);
             return Html(OAuthPage.Build(result.Success ? "Accès autorisé" : "Accès refusé", result.Message, result.Success, result.DisplayName));

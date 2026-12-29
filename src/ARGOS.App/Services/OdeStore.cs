@@ -53,7 +53,7 @@ public sealed class OdeStore(ApiClient api)
             }
             catch (Exception ex)
             {
-                LastError = ex is UnauthorizedAccessException ? ex.Message : "Serveur ARGOS injoignable.";
+                LastError = ex is UnauthorizedAccessException ? ex.Message : "Serveur CHIMERA injoignable.";
             }
             Dispatcher.UIThread.Post(() => Changed?.Invoke());
 

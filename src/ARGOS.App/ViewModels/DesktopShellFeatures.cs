@@ -115,7 +115,7 @@ public sealed partial class DesktopViewModel
         ("personnalisation", "Fond d'écran", "Paramètres › Personnalisation"),
         ("affichage", "Affichage et éclairage nocturne", "Paramètres › Affichage"),
         ("son", "Volume et son", "Paramètres › Son"),
-        ("reseau", "Réseau et serveur ARGOS", "Paramètres › Réseau"),
+        ("reseau", "Réseau et serveur CHIMERA", "Paramètres › Réseau"),
         ("notifications", "Notifications", "Paramètres › Notifications"),
         ("comptes", "Compte et session", "Paramètres › Comptes")
     ];

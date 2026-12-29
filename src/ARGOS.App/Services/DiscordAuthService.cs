@@ -72,10 +72,10 @@ public sealed class DiscordAuthService
         var body = await response.Content.ReadAsStringAsync(ct);
         if (!response.IsSuccessStatusCode)
             throw new InvalidOperationException(response.StatusCode == HttpStatusCode.ServiceUnavailable
-                ? "La connexion Discord n'est pas encore configurée sur le serveur ARGOS."
-                : $"Le serveur ARGOS ne répond pas correctement ({(int)response.StatusCode}).");
+                ? "La connexion Discord n'est pas encore configurée sur le serveur CHIMERA."
+                : $"Le serveur CHIMERA ne répond pas correctement ({(int)response.StatusCode}).");
         return JsonSerializer.Deserialize<AuthSessionStartResponse>(body, JsonOptions)
-               ?? throw new InvalidDataException("Réponse du serveur ARGOS invalide.");
+               ?? throw new InvalidDataException("Réponse du serveur CHIMERA invalide.");
     }
 
     /// <summary>Attend la validation Discord dans le navigateur (5 minutes au plus).</summary>
@@ -170,9 +170,9 @@ public sealed class DiscordAuthService
     {
         using var response = await _http.PostAsJsonAsync(new Uri(BaseUri, "auth/discord/validate"), new TokenValidationRequest(token), JsonOptions, ct);
         if (!response.IsSuccessStatusCode)
-            throw new InvalidOperationException($"Le serveur ARGOS ne répond pas correctement ({(int)response.StatusCode}).");
+            throw new InvalidOperationException($"Le serveur CHIMERA ne répond pas correctement ({(int)response.StatusCode}).");
         return await response.Content.ReadFromJsonAsync<TokenValidationResponse>(JsonOptions, ct)
-               ?? throw new InvalidDataException("Réponse du serveur ARGOS invalide.");
+               ?? throw new InvalidDataException("Réponse du serveur CHIMERA invalide.");
     }
 
     private static SavedSession? LoadSavedSession()

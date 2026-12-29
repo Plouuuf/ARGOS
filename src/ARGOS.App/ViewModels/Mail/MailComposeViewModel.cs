@@ -179,7 +179,7 @@ public sealed class MailComposeViewModel : ViewModelBase, IDisposable
         }
         catch (Exception ex)
         {
-            return new MailDraftResult { Error = ex is HttpRequestException or TaskCanceledException ? "Serveur ARGOS injoignable." : ex.Message };
+            return new MailDraftResult { Error = ex is HttpRequestException or TaskCanceledException ? "Serveur CHIMERA injoignable." : ex.Message };
         }
     }
 

@@ -195,7 +195,7 @@ public sealed class EfibiAppViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Error = ex.Message.Contains("403") ? "Accès refusé : le rôle Discord eFIBI est nécessaire." : "Serveur ARGOS injoignable.";
+            Error = ex.Message.Contains("403") ? "Accès refusé : le rôle Discord eFIBI est nécessaire." : "Serveur CHIMERA injoignable.";
         }
         finally
         {

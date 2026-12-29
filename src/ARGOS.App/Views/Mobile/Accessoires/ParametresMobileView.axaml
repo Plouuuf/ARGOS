@@ -84,7 +84,7 @@
                         <Button Classes="row" Command="{Binding NavigateCommand}" CommandParameter="reseau">
                             <Grid ColumnDefinitions="Auto,*,Auto">
                                 <Border Classes="icon" Background="#34C759"><PathIcon Data="{StaticResource SetIconWifi}"/></Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Classes="label" Text="Réseau"/><TextBlock Classes="caption" Text="Serveur ARGOS, état de la connexion"/></StackPanel>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Classes="label" Text="Réseau"/><TextBlock Classes="caption" Text="Serveur CHIMERA, état de la connexion"/></StackPanel>
                                 <TextBlock Grid.Column="2" Classes="chevron"/>
                             </Grid>
                         </Button>
@@ -126,7 +126,7 @@
                             </Border>
                             <Border Classes="row">
                                 <Grid ColumnDefinitions="Auto,*">
-                                    <TextBlock Classes="label" Text="Version ARGOS"/>
+                                    <TextBlock Classes="label" Text="Version CHIMERA"/>
                                     <TextBlock Grid.Column="1" Classes="value" HorizontalAlignment="Right" Margin="12,0,0,0" Text="{Binding ArgosVersion}"/>
                                 </Grid>
                             </Border>
@@ -261,7 +261,7 @@
                             </Border>
                             <Border Classes="row">
                                 <StackPanel Spacing="2">
-                                    <TextBlock Classes="label" Text="Serveur ARGOS"/>
+                                    <TextBlock Classes="label" Text="Serveur CHIMERA"/>
                                     <TextBlock Classes="value" TextWrapping="Wrap" TextTrimming="None" Text="{Binding ServerUrl}"/>
                                 </StackPanel>
                             </Border>

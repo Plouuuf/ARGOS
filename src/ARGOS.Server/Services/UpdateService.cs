@@ -164,7 +164,7 @@ public sealed class UpdateService(IConfiguration configuration, RealtimeHub hub,
                 {
                     try
                     {
-                        await hub.BroadcastAsync(new RealtimeMessage(RealtimeTypes.Notify, Title: "Mise à jour d'ARGOS",
+                        await hub.BroadcastAsync(new RealtimeMessage(RealtimeTypes.Notify, Title: "Mise à jour de CHIMERA",
                             Text: "Le serveur redémarre pour se mettre à jour : reconnexion automatique dans quelques secondes."));
                     }
                     catch
@@ -255,7 +255,7 @@ public sealed class UpdateService(IConfiguration configuration, RealtimeHub hub,
             Stop-Transcript | Out-Null
             """, new UTF8Encoding(true));
 
-        const string task = "ARGOS Mise a jour";
+        const string task = "CHIMERA Mise a jour";
         Run("schtasks", $"/Create /TN \"{task}\" /SC ONCE /ST 00:00 /SD 01/01/2030 /RU SYSTEM /RL HIGHEST /F " +
                         $"/TR \"powershell.exe -NoProfile -ExecutionPolicy Bypass -File \\\"{script}\\\"\"");
         if (!Run("schtasks", $"/Run /TN \"{task}\""))

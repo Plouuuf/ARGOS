@@ -47,7 +47,7 @@ public sealed class ParametresViewModel : ViewModelBase, IDisposable
         new("personnalisation", "Personnalisation", "Fond d'écran, diaporama"),
         new("affichage", "Affichage", "Taille du texte, éclairage nocturne"),
         new("son", "Son", "Volume, son coupé"),
-        new("reseau", "Réseau", "Serveur ARGOS, état de la connexion"),
+        new("reseau", "Réseau", "Serveur CHIMERA, état de la connexion"),
         new("notifications", "Notifications", "Bannières, ne pas déranger"),
         new("comptes", "Comptes", "Session ouverte, changement d'utilisateur")
     ];
@@ -133,7 +133,7 @@ public sealed class ParametresViewModel : ViewModelBase, IDisposable
             using var response = await http.GetAsync("health");
             watch.Stop();
             NetworkTest = response.IsSuccessStatusCode
-                ? $"Serveur ARGOS joignable en {watch.ElapsedMilliseconds} ms."
+                ? $"Serveur CHIMERA joignable en {watch.ElapsedMilliseconds} ms."
                 : $"Le serveur répond avec une erreur ({(int)response.StatusCode}).";
         }
         catch (Exception ex)
@@ -151,7 +151,7 @@ public sealed class ParametresViewModel : ViewModelBase, IDisposable
     // ===== Notifications Discord (message privé du bot ARGOS quand l'application est fermée) =====
 
     public string DiscordHelp =>
-        "Tu reçois un message privé du bot ARGOS sur Discord quand ARGOS est fermé. Autorise les messages privés des membres du serveur VDMS.";
+        "Tu reçois un message privé du bot CHIMERA sur Discord quand CHIMERA est fermé. Autorise les messages privés des membres du serveur Section Chimera.";
 
     /// <summary>Vrai une fois les préférences lues sur le serveur (les cases restent grisées avant).</summary>
     public bool DiscordLoaded { get => _discordLoaded; private set { if (SetProperty(ref _discordLoaded, value)) RaiseDiscord(); } }

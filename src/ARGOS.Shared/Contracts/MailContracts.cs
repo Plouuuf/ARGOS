@@ -34,11 +34,11 @@ public static class MailImportance
 /// <summary>Adresses électroniques (domaine de la Brigade).</summary>
 public static class MailAddresses
 {
-    public const string Domain = "pompiersparis.fr";
+    public const string Domain = "chimera.intradef";
 
     public static string Normalize(string? address) => (address ?? string.Empty).Trim().Trim('<', '>', ';', ',').ToLowerInvariant();
 
-    /// <summary>prenom.nom@pompiersparis.fr (sans accents ni espaces).</summary>
+    /// <summary>prenom.nom@chimera.intradef (sans accents ni espaces).</summary>
     public static string Build(string? prenom, string? nom)
     {
         var p = Slug(prenom);

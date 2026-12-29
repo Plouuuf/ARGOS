@@ -21,7 +21,7 @@ public sealed class ClientSettings
         get
         {
             if (!Uri.TryCreate(ServerUrl, UriKind.Absolute, out var uri))
-                throw new InvalidOperationException("Adresse du serveur ARGOS invalide.");
+                throw new InvalidOperationException("Adresse du serveur CHIMERA invalide.");
             var builder = new UriBuilder(uri)
             {
                 Scheme = uri.Scheme switch { "wss" => "https", "ws" => "http", _ => uri.Scheme },

@@ -36,7 +36,7 @@ public sealed class SigtaoServiceTests : IDisposable
         Assert.False(_sigtao.Rights(Autre).ManageCompany);
         Assert.True(_remise.CanManage(Chef));
         Assert.False(_remise.CanManage(Autre));
-        Assert.Contains("SIGTAO", _sigtao.Rights(Autre).Habilitations);
+        Assert.Contains("CONCERTO", _sigtao.Rights(Autre).Habilitations);
         Assert.DoesNotContain("ADAGIO ODE", _sigtao.Rights(Autre).Habilitations);
 
         // Import de l'effectif : dossier relié au joueur 100, sans nom (mention Discord).
