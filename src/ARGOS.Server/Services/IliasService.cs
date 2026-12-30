@@ -260,12 +260,12 @@ public sealed class IliasService(OdeDatabase db, RealtimeHub hub)
         var now = DateTimeOffset.UtcNow;
         var categories = new (string Id, string Parent, string Name, string Description)[]
         {
-            ("reglementaire", "", "Documents réglementaires", "Notes de service, règlements et instructions de la BSPP."),
-            ("operationnel", "", "Opérationnel", "Doctrines et fiches réflexes."),
-            ("secourisme", "operationnel", "Secours à victimes", "Référentiels SUAP, bilans, gestes."),
-            ("incendie", "operationnel", "Incendie", "Techniques d'extinction, sauvetages, ventilation."),
-            ("cta", "operationnel", "Salle opérationnelle (CTA)", "Prise d'appel, ADAGIO, procédures de départ."),
-            ("formation", "", "Formation", "Supports des stages et formations de la compagnie.")
+            ("reglementaire", "", "Documents réglementaires", "Règlement intérieur, notes de service et instructions de la Section Chimera."),
+            ("doctrine", "", "Doctrine", "Procédures et fiches réflexes des unités."),
+            ("choc66", "doctrine", "CHOC66 – Bagheera", "Procédures d'infanterie, effraction, progression en milieu clos."),
+            ("gam56", "doctrine", "GAM 56 – Vaucluse", "Procédures aéromobiles, insertion, extraction, appui."),
+            ("transmissions", "doctrine", "Transmissions", "Procédures radio, indicatifs, comptes rendus."),
+            ("formation", "", "Formation", "Supports des stages (FGI, ADT, FPN) et des qualifications.")
         };
         var order = 0;
         foreach (var c in categories)
@@ -276,41 +276,41 @@ public sealed class IliasService(OdeDatabase db, RealtimeHub hub)
 
         var quiz = new IliasQuiz
         {
-            Id = "quiz-prise-appel",
-            Title = "Prise d'appel 18 - procédures ADAGIO",
-            Description = "Évaluation de la formation « Prise d'appel au CTA ».",
+            Id = "quiz-transmissions",
+            Title = "Procédures radio - les bases",
+            Description = "Évaluation de la formation « Procédures radio ».",
             TimeLimitMinutes = 10,
             PassPercent = 75,
             Audience = IliasAudiences.Tous,
             UpdatedAt = now,
             Questions =
             [
-                new() { Text = "Quelle touche classe un appel sans départ pour « INU » ?", Options = ["F1", "F5", "F9", "F3"], Correct = 1,
-                        Explanation = "F5 INU clôt l'appel sans engager de moyens." },
-                new() { Text = "Que faut-il faire avant de créer l'ordre de départ ?", Options = ["Confirmer la localisation", "Imprimer l'ODE", "Clôturer l'appel", "Ouvrir la MCO"], Correct = 0,
-                        Explanation = "La localisation confirmée renseigne l'adresse et le quartier de l'ODE." },
-                new() { Text = "Un engin « En maintenance » dans ADAGIO REMISE peut-il être engagé ?", Options = ["Oui", "Non"], Correct = 1,
-                        Explanation = "Un engin indisponible ou en maintenance n'est pas proposé dans l'ODE." },
-                new() { Text = "Quelle procédure correspond à la touche F3 ?", Options = ["Blanche", "Orange", "Rouge", "Verte"], Correct = 2,
-                        Explanation = "F3 = procédure ROUGE." }
+                new() { Text = "Quel mot termine un message qui attend une réponse ?", Options = ["Terminé", "Parlez", "Reçu", "Attendez"], Correct = 1,
+                        Explanation = "« Parlez » invite le correspondant à répondre ; « Terminé » clôt l'échange." },
+                new() { Text = "Comment accuse-t-on réception d'un message ?", Options = ["Reçu", "Affirmatif", "Correct", "Bien"], Correct = 0,
+                        Explanation = "« Reçu » signifie que le message a été entendu et compris." },
+                new() { Text = "Dans quel ordre s'annonce-t-on ?", Options = ["Moi, puis toi", "Toi, puis moi", "Indifférent"], Correct = 1,
+                        Explanation = "On appelle d'abord le correspondant, puis on donne son propre indicatif : « Bagheera 6 de Vaucluse 1 »." },
+                new() { Text = "Que signifie « Attendez » ?", Options = ["Je coupe", "Répétez", "Je reviens vers vous sous peu", "Fin de transmission"], Correct = 2,
+                        Explanation = "« Attendez » demande au correspondant de patienter : la réponse arrive." }
             ]
         };
         db.SaveDoc(RemiseTables.IliasQuizzes, quiz.Id, now, quiz);
-        db.SaveDoc(RemiseTables.IliasFormations, "formation-cta", now, new IliasFormation
+        db.SaveDoc(RemiseTables.IliasFormations, "formation-transmissions", now, new IliasFormation
         {
-            Id = "formation-cta",
-            Title = "Prise d'appel au CTA",
-            Description = "Recevoir un appel 18, le localiser, le qualifier et engager les moyens avec ADAGIO.",
-            Objectives = "Être capable de traiter un appel 18 de bout en bout dans ADAGIO ODE.",
-            Prerequisites = "Accès ADAGIO ODE.",
+            Id = "formation-transmissions",
+            Title = "Procédures radio",
+            Description = "Passer et recevoir un message radio clair et bref, en respectant les indicatifs et la procédure.",
+            Objectives = "Être capable de tenir un réseau radio de groupe pendant une opération.",
+            Prerequisites = "Aucun.",
             QuizId = quiz.Id,
             CreatedAt = now,
             UpdatedAt = now,
             Modules =
             [
-                new() { Id = "m1", Title = "La prise d'appel", Content = "Décrocher, se présenter, recueillir le numéro du requérant et l'origine de l'appel. Garder la maîtrise de l'échange." },
-                new() { Id = "m2", Title = "Localiser l'événement", Content = "Saisir la voie dans « Voie - site - commune » (plan VDMS), le numéro, puis « Confirmer localisation »." },
-                new() { Id = "m3", Title = "Qualifier et engager", Content = "Choisir la nature, la procédure (F1 à F9) et les engins disponibles, puis valider et imprimer l'ODE." }
+                new() { Id = "m1", Title = "Indicatifs et appel", Content = "Appeler le correspondant puis s'annoncer : « Bagheera 6 de Vaucluse 1, parlez ». Attendre la réponse avant de passer le message." },
+                new() { Id = "m2", Title = "Le message", Content = "Penser avant de parler, phrases courtes, un sujet par message. Coordonnées en grille (6 chiffres) lues chiffre par chiffre." },
+                new() { Id = "m3", Title = "Mots de procédure", Content = "Parlez, Terminé, Reçu, Attendez, Répétez, Correction : savoir quand les employer." }
             ]
         });
     }

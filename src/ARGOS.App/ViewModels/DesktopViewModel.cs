@@ -42,7 +42,7 @@ public sealed partial class DesktopViewModel : ViewModelBase
         _avatar = avatar;
 
         // Une application par rôle Discord : seules celles autorisées apparaissent sur le bureau.
-        foreach (var definition in AppCatalog.All.Where(d => d.Accessory || AccessLevels.CanUse(user.Levels, d.Id)))
+        foreach (var definition in AppCatalog.All.Where(d => d.Accessory || d.Id == ArgosApps.Ordres || AccessLevels.CanUse(user.Levels, d.Id)))
             Apps.Add(new AppTileViewModel(definition, OpenApp));
 
         // Menu Démarrer : liste alphabétique avec une lettre par section, comme Windows 10.

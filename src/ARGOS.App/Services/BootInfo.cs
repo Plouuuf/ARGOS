@@ -15,7 +15,7 @@ public static class BootInfo
 
     public static IEnumerable<BootLine> Lines()
     {
-        yield return new BootLine("CHIMERA UEFI BIOS v2.17 - VAL-DE-MARNE SIMULATION", string.Empty, DelayMs: 420);
+        yield return new BootLine("CHIMERA UEFI BIOS v2.17 - SECTION CHIMERA", string.Empty, DelayMs: 420);
         yield return new BootLine("Carte mère", "CHIMERA-WS 8000 (Section Chimera)");
         yield return new BootLine("Processeur", $"{RuntimeInformation.ProcessArchitecture} - {Environment.ProcessorCount} cœurs détectés", DelayMs: 380);
         yield return new BootLine("Mémoire vive", $"{Memory()} Go - test mémoire OK", DelayMs: 520);

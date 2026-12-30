@@ -5,7 +5,7 @@ namespace Argos.ViewModels;
 
 /// <summary>
 /// Identité de session : formulaire « Prénom / NOM » à la première connexion,
-/// encart en bas à droite de l'accueil (prénom NOM, adresse BSPP).
+/// encart en bas à droite de l'accueil (prénom NOM, adresse OUTLOOK).
 /// </summary>
 public sealed partial class DesktopViewModel
 {

@@ -1,0 +1,545 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Argos.ViewModels.Opera"
+             xmlns:c="using:Argos.Shared.Contracts"
+             xmlns:local="using:Argos.Views.Apps.Opera"
+             x:Class="Argos.Views.Apps.Opera.OperaAppView"
+             x:DataType="vm:OperaAppViewModel"
+             FontFamily="Segoe UI, Helvetica Neue, Arial, Liberation Sans"
+             Background="White">
+    <!-- OPÉRA : ordres de mission, plan de la zone d'opérations et suivi, diffusion (PDF, Discord, courriel). -->
+    <UserControl.Styles>
+        <Style Selector="Button.tb">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Padding" Value="9,5"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Foreground" Value="#1F1F1F"/>
+        </Style>
+        <Style Selector="Button.tb:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#E5F1FB"/>
+            <Setter Property="BorderBrush" Value="#99C9EF"/>
+        </Style>
+        <Style Selector="Button.tb:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#A0A0A0"/>
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="#0063B1"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#004E8C"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Padding" Value="14,6"/>
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#005A9E"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.primary:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="#CCCCCC"/>
+            <Setter Property="Foreground" Value="#7A7A7A"/>
+            <Setter Property="BorderBrush" Value="#BBBBBB"/>
+        </Style>
+        <Style Selector="Button.plain">
+            <Setter Property="Background" Value="#E1E1E1"/>
+            <Setter Property="BorderBrush" Value="#ADADAD"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Padding" Value="12,6"/>
+        </Style>
+        <Style Selector="Button.tab">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0,0,0,2"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+        <Style Selector="Button.tab.selected">
+            <Setter Property="BorderBrush" Value="#0063B1"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#0063B1"/>
+        </Style>
+        <Style Selector="Button.filter">
+            <Setter Property="Background" Value="#F0F0F0"/>
+            <Setter Property="BorderBrush" Value="#CCCCCC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Padding" Value="7,3"/>
+            <Setter Property="FontSize" Value="11.5"/>
+        </Style>
+        <Style Selector="Button.filter.selected">
+            <Setter Property="Background" Value="#CCE4F7"/>
+            <Setter Property="BorderBrush" Value="#0063B1"/>
+        </Style>
+        <Style Selector="Button.row">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="BorderBrush" Value="#E3E6EB"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="CornerRadius" Value="0"/>
+        </Style>
+        <Style Selector="Button.row.selected">
+            <Setter Property="Background" Value="#CCE4F7"/>
+        </Style>
+        <Style Selector="Button.tool">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#C8CED8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style Selector="Button.tool.selected">
+            <Setter Property="Background" Value="#0063B1"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#004E8C"/>
+        </Style>
+        <Style Selector="Button.tool.selected:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#005A9E"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.map">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#9AA3B0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="15"/>
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#444444"/>
+            <Setter Property="Margin" Value="0,0,0,3"/>
+        </Style>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#0B2A66"/>
+            <Setter Property="Margin" Value="0,14,0,4"/>
+        </Style>
+        <Style Selector="TextBlock.panel">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#0B2A66"/>
+            <Setter Property="Margin" Value="0,12,0,4"/>
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="BorderBrush" Value="#ABADB3"/>
+            <Setter Property="FontSize" Value="12.5"/>
+        </Style>
+        <Style Selector="TextBox.area">
+            <Setter Property="AcceptsReturn" Value="True"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="MinHeight" Value="92"/>
+            <Setter Property="VerticalContentAlignment" Value="Top"/>
+        </Style>
+        <Style Selector="ComboBox, CalendarDatePicker">
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="FontSize" Value="12.5"/>
+        </Style>
+        <Style Selector="TextBlock.msg">
+            <Setter Property="Foreground" Value="#1E4620"/>
+        </Style>
+        <Style Selector="TextBlock.msg.error">
+            <Setter Property="Foreground" Value="#8A1C14"/>
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+        <!-- En-tête -->
+        <Border DockPanel.Dock="Top" Background="#0B2A66" BorderBrush="#0063B1" BorderThickness="0,0,0,3" Padding="16,9">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Image Source="avares://ARGOS.App/Assets/Icons/ordres.png" Width="30" Height="30" Margin="0,0,12,0"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="OPÉRA" FontSize="17" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="Ordres de mission · plan de la zone d'opérations · suivi" FontSize="11.5" Foreground="#B9C8E6" IsVisible="{Binding IsWide}"/>
+                </StackPanel>
+                <Border Grid.Column="2" Background="#B3261E" Padding="10,4" VerticalAlignment="Center">
+                    <TextBlock Text="DIFFUSION RESTREINTE" FontSize="11" FontWeight="Bold" Foreground="White"/>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Barre d'outils -->
+        <Border DockPanel.Dock="Top" Background="#F5F6F7" BorderBrush="#D5D9E0" BorderThickness="0,0,0,1" Padding="6,4">
+            <Grid ColumnDefinitions="*,Auto">
+                <WrapPanel>
+                    <Button Classes="tb" Content="＋ Nouvel ordre" Command="{Binding NewCommand}" IsVisible="{Binding CanEdit}"/>
+                    <Button Classes="tb" Content="💾 Enregistrer" Command="{Binding SaveCommand}" IsVisible="{Binding CanEdit}"/>
+                    <Button Classes="tb" Content="↶ Annuler les modifications" Command="{Binding RevertCommand}" IsVisible="{Binding CanEditWide}"/>
+                    <Button Classes="tb" Content="⧉ Dupliquer" Command="{Binding DuplicateCommand}" IsVisible="{Binding CanEditWide}"/>
+                    <Button Classes="tb" Content="🗑 Supprimer" Command="{Binding DeleteCommand}" IsVisible="{Binding CanEditWide}"/>
+                    <Border Width="1" Background="#D0D4DB" Margin="6,4" IsVisible="{Binding CanEditWide}"/>
+                    <Button Classes="tb" Content="📄 Exporter en PDF" Command="{Binding ExportCommand}"/>
+                    <Button Classes="tb" Content="💬 Publier sur Discord" Command="{Binding DiscordCommand}" IsVisible="{Binding CanEditWide}"/>
+                    <Button Classes="tb" Content="✉ Envoyer par courriel" Command="{Binding MailCommand}"/>
+                </WrapPanel>
+                <TextBlock Grid.Column="1" Text="{Binding RightsText}" FontSize="11.5" Foreground="#555555" VerticalAlignment="Center" Margin="10,0"
+                           IsVisible="{Binding IsWide}"/>
+            </Grid>
+        </Border>
+
+        <Border DockPanel.Dock="Top" Background="#FDECEA" BorderBrush="#E0716A" BorderThickness="0,0,0,1" Padding="12,6"
+                IsVisible="{Binding HasLoadError}">
+            <TextBlock Text="{Binding LoadError}" FontSize="12.5" Foreground="#8A1C14" TextWrapping="Wrap"/>
+        </Border>
+        <Border DockPanel.Dock="Top" Background="#FFF4CE" BorderBrush="#E0C060" BorderThickness="0,0,0,1" Padding="12,6"
+                IsVisible="{Binding HasRemoteChange}">
+            <TextBlock Text="{Binding RemoteChange}" FontSize="12.5" Foreground="#5C4500" TextWrapping="Wrap"/>
+        </Border>
+        <Border DockPanel.Dock="Top" Background="#FDECEA" BorderBrush="#E0716A" BorderThickness="0,0,0,1" Padding="12,6"
+                IsVisible="{Binding ConfirmDelete}">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBlock Text="{Binding ConfirmDeleteText}" FontSize="12.5" Foreground="#8A1C14" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                <Button Grid.Column="1" Classes="primary" Background="#B3261E" BorderBrush="#8A1C14" Content="Supprimer" Margin="8,0" Command="{Binding ConfirmDeleteCommand}"/>
+                <Button Grid.Column="2" Classes="plain" Content="Annuler" Command="{Binding CancelDeleteCommand}"/>
+            </Grid>
+        </Border>
+        <Border DockPanel.Dock="Top" Background="#EEF6EE" BorderBrush="#B5D6B5" BorderThickness="0,0,0,1" Padding="12,6"
+                IsVisible="{Binding HasMessage}">
+            <TextBlock Text="{Binding Message}" FontSize="12.5" Classes="msg" Classes.error="{Binding MessageIsError}" TextWrapping="Wrap"/>
+        </Border>
+
+        <Grid x:Name="MainGrid" ColumnDefinitions="290,*">
+            <!-- Liste des ordres -->
+            <Border x:Name="ListPane" Background="#FAFBFC" BorderBrush="#D5D9E0" BorderThickness="0,0,1,0" IsVisible="{Binding ListVisible}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="10,10,10,6" Spacing="6">
+                        <TextBox Text="{Binding Search}" Watermark="Rechercher un ordre, une unité…" Height="28"/>
+                        <WrapPanel>
+                            <Button Classes="filter" Classes.selected="{Binding IsFilterTous}" Content="Tous" Command="{Binding FilterCommand}" CommandParameter="Tous" Margin="0,0,4,4"/>
+                            <Button Classes="filter" Classes.selected="{Binding IsFilterPrevu}" Content="Prévus" Command="{Binding FilterCommand}" CommandParameter="Prévu" Margin="0,0,4,4"/>
+                            <Button Classes="filter" Classes.selected="{Binding IsFilterEnCours}" Content="En cours" Command="{Binding FilterCommand}" CommandParameter="En cours" Margin="0,0,4,4"/>
+                            <Button Classes="filter" Classes.selected="{Binding IsFilterTermine}" Content="Terminés" Command="{Binding FilterCommand}" CommandParameter="Terminé" Margin="0,0,4,4"/>
+                        </WrapPanel>
+                    </StackPanel>
+                    <Border DockPanel.Dock="Top" BorderBrush="#E3E6EB" BorderThickness="0,1,0,0"/>
+                    <Panel>
+                        <TextBlock Text="Aucun ordre de mission." IsVisible="{Binding NoOrders}" Foreground="#666666" Margin="14" FontSize="12.5" TextWrapping="Wrap"/>
+                        <ScrollViewer>
+                            <ItemsControl ItemsSource="{Binding Orders}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:OperaOrderRow">
+                                        <Button Classes="row" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}">
+                                            <StackPanel Spacing="2">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <TextBlock Text="{Binding Numero}" FontSize="11" FontWeight="Bold" Foreground="#0B2A66"/>
+                                                    <Border Grid.Column="1" Background="{Binding StatutColor}" Padding="6,1" CornerRadius="2">
+                                                        <TextBlock Text="{Binding Statut}" FontSize="10.5" Foreground="White" FontWeight="SemiBold"/>
+                                                    </Border>
+                                                </Grid>
+                                                <TextBlock Text="{Binding Titre}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="#1F1F1F"/>
+                                                <TextBlock FontSize="11.5" Foreground="#555555">
+                                                    <Run Text="{Binding DateText}"/><Run Text=" · "/><Run Text="{Binding MapName}"/>
+                                                </TextBlock>
+                                                <Grid ColumnDefinitions="*,Auto" Margin="0,3,0,0" IsVisible="{Binding HasObjectifs}">
+                                                    <ProgressBar Value="{Binding Avancement}" Minimum="0" Maximum="100" Height="5" MinWidth="0"
+                                                                 Foreground="#2E7D32" Background="#E1E4E8" CornerRadius="0" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding AvancementText}" FontSize="10.5" Foreground="#555555" Margin="8,0,0,0"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Panel>
+                </DockPanel>
+            </Border>
+
+            <!-- Ordre sélectionné -->
+            <Panel x:Name="DetailPane" Grid.Column="1" IsVisible="{Binding DetailVisible}">
+                <StackPanel IsVisible="{Binding NoOrder}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" MaxWidth="420">
+                    <TextBlock Text="Aucun ordre de mission sélectionné" FontSize="16" FontWeight="SemiBold" Foreground="#0B2A66" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Choisis un ordre dans la liste, ou crée-en un avec « Nouvel ordre »." Foreground="#555555" TextWrapping="Wrap" TextAlignment="Center"/>
+                </StackPanel>
+                <DockPanel IsVisible="{Binding HasOrder}">
+                    <Border DockPanel.Dock="Top" Padding="18,10,18,0">
+                        <StackPanel>
+                            <Button Classes="tb" Content="‹ Ordres de mission" Command="{Binding BackToListCommand}" IsVisible="{Binding IsCompact}"
+                                    Padding="0,4" Foreground="#0063B1"/>
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <TextBlock Text="{Binding Header}" FontSize="12" FontWeight="Bold" Foreground="#B3261E" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{Binding MetaText}" FontSize="11" Foreground="#666666" Margin="12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="2" Text="{Binding DirtyText}" FontSize="11.5" FontStyle="Italic" Foreground="#C25E00" VerticalAlignment="Center"/>
+                            </Grid>
+                            <TextBlock Text="{Binding Titre}" FontSize="19" FontWeight="SemiBold" Foreground="#1F1F1F" TextTrimming="CharacterEllipsis" Margin="0,2,0,6"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Classes="tab" Classes.selected="{Binding IsOrdreTab}" Content="Ordre" Command="{Binding TabCommand}" CommandParameter="Ordre"/>
+                                <Button Classes="tab" Classes.selected="{Binding IsCarteTab}" Content="Carte et suivi" Command="{Binding TabCommand}" CommandParameter="Carte"/>
+                                <Button Classes="tab" Classes.selected="{Binding IsDiffusionTab}" Content="Diffusion" Command="{Binding TabCommand}" CommandParameter="Diffusion"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border DockPanel.Dock="Top" BorderBrush="#D5D9E0" BorderThickness="0,1,0,0"/>
+
+                    <Panel>
+                        <!-- Onglet Ordre -->
+                        <ScrollViewer IsVisible="{Binding IsOrdreTab}">
+                            <StackPanel Margin="18,12,18,20" MaxWidth="980" HorizontalAlignment="Stretch">
+                                <TextBlock Classes="label" Text="Titre de l'opération"/>
+                                <TextBox Text="{Binding Titre}" IsReadOnly="{Binding IsReadOnly}"/>
+                                <WrapPanel Margin="0,10,0,0">
+                                    <StackPanel Width="170" Margin="0,0,14,8">
+                                        <TextBlock Classes="label" Text="Date"/>
+                                        <CalendarDatePicker SelectedDate="{Binding DateOperation}" IsEnabled="{Binding CanEdit}"
+                                                            SelectedDateFormat="Custom" CustomDateFormatString="dd/MM/yyyy"/>
+                                    </StackPanel>
+                                    <StackPanel Width="100" Margin="0,0,14,8">
+                                        <TextBlock Classes="label" Text="Heure (H)"/>
+                                        <TextBox Text="{Binding Heure}" Watermark="20:30" IsReadOnly="{Binding IsReadOnly}"/>
+                                    </StackPanel>
+                                    <StackPanel Width="150" Margin="0,0,14,8">
+                                        <TextBlock Classes="label" Text="Statut"/>
+                                        <ComboBox ItemsSource="{Binding Statuts}" SelectedItem="{Binding Statut}" IsEnabled="{Binding CanEdit}"/>
+                                    </StackPanel>
+                                    <StackPanel Width="200" Margin="0,0,14,8">
+                                        <TextBlock Classes="label" Text="Carte (ARMA 3)"/>
+                                        <ComboBox ItemsSource="{Binding Maps}" SelectedItem="{Binding SelectedMap}" IsEnabled="{Binding CanEdit}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="c:OperaMap">
+                                                    <TextBlock Text="{Binding Name}"/>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </WrapPanel>
+                                <Grid ColumnDefinitions="*,14,*" RowDefinitions="Auto,Auto" Margin="0,2,0,0">
+                                    <TextBlock Classes="label" Text="Commandement de l'opération"/>
+                                    <TextBox Grid.Row="1" Text="{Binding Commandement}" IsReadOnly="{Binding IsReadOnly}"/>
+                                    <TextBlock Grid.Column="2" Classes="label" Text="Unités engagées"/>
+                                    <TextBox Grid.Column="2" Grid.Row="1" Text="{Binding Unites}" Watermark="CHOC66 – Bagheera, GAM 56 – Vaucluse…" IsReadOnly="{Binding IsReadOnly}"/>
+                                </Grid>
+                                <TextBlock Text="Mise en forme : « ## Titre », « - liste », « **gras** »." FontSize="11" Foreground="#777777" Margin="0,10,0,0"/>
+                                <TextBlock Classes="section" Text="1. SITUATION"/>
+                                <TextBox Classes="area" Text="{Binding Situation}" IsReadOnly="{Binding IsReadOnly}"/>
+                                <TextBlock Classes="section" Text="2. MISSION"/>
+                                <TextBox Classes="area" MinHeight="60" Text="{Binding MissionText}" IsReadOnly="{Binding IsReadOnly}"/>
+                                <TextBlock Classes="section" Text="3. EXÉCUTION"/>
+                                <TextBox Classes="area" MinHeight="140" Text="{Binding Execution}" IsReadOnly="{Binding IsReadOnly}"/>
+                                <TextBlock Classes="section" Text="4. MOYENS ET SOUTIENS"/>
+                                <TextBox Classes="area" Text="{Binding Moyens}" IsReadOnly="{Binding IsReadOnly}"/>
+                                <TextBlock Classes="section" Text="5. COMMANDEMENT ET TRANSMISSIONS"/>
+                                <TextBox Classes="area" Text="{Binding Transmissions}" IsReadOnly="{Binding IsReadOnly}"/>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- Onglet Carte et suivi -->
+                        <Grid x:Name="CarteGrid" IsVisible="{Binding IsCarteTab}" ColumnDefinitions="*,300" RowDefinitions="*,Auto">
+                            <DockPanel Margin="12,10,8,10">
+                                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6" IsVisible="{Binding CanEdit}">
+                                    <ItemsControl ItemsSource="{Binding Tools}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:OperaTool">
+                                                <Button Classes="tool" Classes.selected="{Binding IsSelected}" Margin="0,0,4,4"
+                                                        Command="{Binding Command}" ToolTip.Tip="{Binding Help}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <TextBlock Text="{Binding Glyph}"/>
+                                                        <TextBlock Text="{Binding Label}"/>
+                                                    </StackPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Button Grid.Column="1" Classes="primary" Content="Terminer le tracé" VerticalAlignment="Top"
+                                            IsVisible="{Binding IsDrawingLine}" Command="{Binding FinishLineCommand}"/>
+                                </Grid>
+                                <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,6,0,0" IsVisible="{Binding IsWide}">
+                                    <TextBlock Text="{Binding ToolHelp}" FontSize="11.5" Foreground="#555555" TextWrapping="Wrap"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding MapSourceText}" FontSize="11" Foreground="#777777" Margin="10,0,0,0"/>
+                                </Grid>
+                                <Border BorderBrush="#9AA3B0" BorderThickness="1">
+                                    <Panel>
+                                        <local:OperaMapControl x:Name="Map" Host="{Binding}"/>
+                                        <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" Spacing="4">
+                                            <Button Classes="map" Content="+" x:Name="ZoomIn" ToolTip.Tip="Zoomer"/>
+                                            <Button Classes="map" Content="−" x:Name="ZoomOut" ToolTip.Tip="Dézoomer"/>
+                                            <Button Classes="map" Content="⤢" x:Name="FitMap" ToolTip.Tip="Recadrer sur les repères"/>
+                                        </StackPanel>
+                                    </Panel>
+                                </Border>
+                            </DockPanel>
+
+                            <Border x:Name="CartePanel" Grid.Column="1" Background="#FAFBFC" BorderBrush="#D5D9E0" BorderThickness="1,0,0,0">
+                                <ScrollViewer>
+                                    <StackPanel Margin="12,4,12,16">
+                                        <TextBlock Classes="panel" Text="AVANCEMENT"/>
+                                        <ProgressBar Value="{Binding Progress}" Minimum="0" Maximum="100" Height="8" Foreground="#2E7D32" Background="#E1E4E8" CornerRadius="0"/>
+                                        <TextBlock Text="{Binding ProgressText}" FontSize="12" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                                        <TextBlock Text="{Binding UnitsSummary}" FontSize="11.5" Foreground="#555555" TextWrapping="Wrap"/>
+
+                                        <TextBlock Classes="panel" Text="REPÈRE SÉLECTIONNÉ"/>
+                                        <TextBlock Text="Clique un repère sur la carte ou dans la liste." FontSize="11.5" Foreground="#777777"
+                                                   IsVisible="{Binding NoSelectedMarker}" TextWrapping="Wrap"/>
+                                        <StackPanel IsVisible="{Binding HasSelectedMarker}" Spacing="4">
+                                            <TextBlock FontSize="11.5" Foreground="#555555">
+                                                <Run Text="{Binding MarkerKind}" FontWeight="SemiBold"/><Run Text=" · "/><Run Text="{Binding MarkerGrid}"/>
+                                            </TextBlock>
+                                            <TextBlock Classes="label" Text="Nom"/>
+                                            <TextBox Text="{Binding MarkerLabel}" IsReadOnly="{Binding IsReadOnly}"/>
+                                            <StackPanel IsVisible="{Binding MarkerHasStatus}">
+                                                <TextBlock Classes="label" Text="Statut" Margin="0,4,0,3"/>
+                                                <ComboBox ItemsSource="{Binding MarkerStatuses}" SelectedItem="{Binding MarkerStatus}" IsEnabled="{Binding CanEdit}"/>
+                                            </StackPanel>
+                                            <TextBlock Classes="label" Text="Note" Margin="0,4,0,3"/>
+                                            <TextBox Classes="area" MinHeight="54" Text="{Binding MarkerNote}" IsReadOnly="{Binding IsReadOnly}"/>
+                                            <Button Classes="plain" Content="Retirer de la carte" Command="{Binding DeleteMarkerCommand}" IsVisible="{Binding CanEdit}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+
+                                        <TextBlock Classes="panel" Text="REPÈRES"/>
+                                        <ItemsControl ItemsSource="{Binding MarkerRows}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:OperaMarkerRow">
+                                                    <Button Classes="row" Classes.selected="{Binding IsSelected}" Padding="6,4" Command="{Binding SelectCommand}">
+                                                        <Grid ColumnDefinitions="*,Auto">
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="SemiBold"/>
+                                                                <TextBlock FontSize="10.5" Foreground="#666666"><Run Text="{Binding Kind}"/><Run Text=" · "/><Run Text="{Binding Grid}"/></TextBlock>
+                                                            </StackPanel>
+                                                            <TextBlock Grid.Column="1" Text="{Binding Status}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding StatusColor}" VerticalAlignment="Center"/>
+                                                        </Grid>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <ItemsControl ItemsSource="{Binding LineRows}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:OperaLineRow">
+                                                    <Grid ColumnDefinitions="*,Auto" Margin="6,4">
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="SemiBold"/>
+                                                            <TextBlock FontSize="10.5" Foreground="#666666"><Run Text="{Binding Kind}"/><Run Text=" · "/><Run Text="{Binding Detail}"/></TextBlock>
+                                                        </StackPanel>
+                                                        <Button Grid.Column="1" Classes="tb" Content="✕" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}" ToolTip.Tip="Effacer le tracé"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                        <TextBlock Classes="panel" Text="SUIVI DE L'OPÉRATION"/>
+                                        <TextBlock Text="Les changements sur la carte sont datés ici à chaque enregistrement." FontSize="11.5" Foreground="#777777"
+                                                   TextWrapping="Wrap" IsVisible="{Binding !HasHistory}"/>
+                                        <ItemsControl ItemsSource="{Binding HistoryRows}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:OperaHistoryRow">
+                                                    <Grid ColumnDefinitions="68,*" Margin="0,3">
+                                                        <TextBlock Text="{Binding When}" FontSize="11" FontWeight="SemiBold" Foreground="#555555"/>
+                                                        <StackPanel Grid.Column="1">
+                                                            <TextBlock Text="{Binding Text}" FontSize="11.5" TextWrapping="Wrap"/>
+                                                            <TextBlock Text="{Binding By}" FontSize="10.5" Foreground="#777777"/>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Border>
+                        </Grid>
+
+                        <!-- Onglet Diffusion -->
+                        <ScrollViewer IsVisible="{Binding IsDiffusionTab}">
+                            <Grid x:Name="DiffusionGrid" ColumnDefinitions="*,18,340" RowDefinitions="Auto,Auto" Margin="18,12,18,20">
+                                <StackPanel>
+                                    <TextBlock Text="Envoi par courriel (OUTLOOK)" FontSize="14" FontWeight="SemiBold" Foreground="#0B2A66"/>
+                                    <TextBlock Text="L'ordre est joint en PDF. Choisis les destinataires dans l'annuaire de la Section, par unité ou un par un."
+                                               FontSize="12" Foreground="#555555" TextWrapping="Wrap" Margin="0,2,0,8"/>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBox Text="{Binding RecipientSearch}" Watermark="Rechercher un nom, une adresse, une unité…" Height="28"/>
+                                        <Button Grid.Column="1" Classes="plain" Content="Tout décocher" Margin="6,0,0,0" Command="{Binding ClearRecipientsCommand}"/>
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding RecipientUnits}" Margin="0,6,0,0">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:OperaUnitChoice">
+                                                <Button Classes="filter" Margin="0,0,4,4" Content="{Binding Name}" ToolTip.Tip="Cocher ou décocher toute l'unité"
+                                                        Command="{Binding Command}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Border BorderBrush="#D5D9E0" BorderThickness="1" Margin="0,4,0,0" MinHeight="120" MaxHeight="320">
+                                        <ScrollViewer>
+                                            <ItemsControl ItemsSource="{Binding VisibleRecipients}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:OperaRecipient">
+                                                        <Border BorderBrush="#EEF0F3" BorderThickness="0,0,0,1" Padding="8,2">
+                                                            <CheckBox IsChecked="{Binding IsChecked}">
+                                                                <Grid ColumnDefinitions="*,Auto">
+                                                                    <StackPanel>
+                                                                        <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold"/>
+                                                                        <TextBlock Text="{Binding Address}" FontSize="11" Foreground="#666666"/>
+                                                                    </StackPanel>
+                                                                    <TextBlock Grid.Column="1" Text="{Binding Unite}" FontSize="11" Foreground="#0B2A66" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                                                </Grid>
+                                                            </CheckBox>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                    </Border>
+                                    <TextBlock Classes="label" Text="Autres adresses (séparées par « ; »)" Margin="0,10,0,3"/>
+                                    <TextBox Text="{Binding ExtraRecipients}" Watermark="prenom.nom@chimera.intradef"/>
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+                                        <TextBlock Text="{Binding RecipientsSummary}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <Button Grid.Column="1" Classes="primary" Content="✉ Envoyer par courriel" Command="{Binding MailCommand}"/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <StackPanel x:Name="DiffusionSide" Grid.Column="2" Spacing="12">
+                                    <Border BorderBrush="#D5D9E0" BorderThickness="1" Padding="12">
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="Discord" FontSize="14" FontWeight="SemiBold" Foreground="#0B2A66"/>
+                                            <TextBlock Text="{Binding DiscordText}" FontSize="12" Foreground="#555555" TextWrapping="Wrap"/>
+                                            <Button Classes="primary" Content="💬 Publier sur Discord" Command="{Binding DiscordCommand}" HorizontalAlignment="Left"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border BorderBrush="#D5D9E0" BorderThickness="1" Padding="12">
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="Export PDF" FontSize="14" FontWeight="SemiBold" Foreground="#0B2A66"/>
+                                            <TextBlock Text="Ordre complet, plan de la zone d'opérations, repères et suivi, marqués « DIFFUSION RESTREINTE »."
+                                                       FontSize="12" Foreground="#555555" TextWrapping="Wrap"/>
+                                            <Button Classes="plain" Content="📄 Exporter en PDF" Command="{Binding ExportCommand}" HorizontalAlignment="Left"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <StackPanel>
+                                        <TextBlock Classes="panel" Text="HISTORIQUE DES ENVOIS" Margin="0,0,0,4"/>
+                                        <TextBlock Text="Aucun envoi pour cet ordre." FontSize="11.5" Foreground="#777777" IsVisible="{Binding !HasSends}"/>
+                                        <ItemsControl ItemsSource="{Binding SendRows}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:OperaHistoryRow">
+                                                    <StackPanel Margin="0,3">
+                                                        <TextBlock FontSize="11" Foreground="#555555"><Run Text="{Binding When}" FontWeight="SemiBold"/><Run Text=" · "/><Run Text="{Binding By}"/></TextBlock>
+                                                        <TextBlock Text="{Binding Text}" FontSize="11.5" TextWrapping="Wrap"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </ScrollViewer>
+                    </Panel>
+                </DockPanel>
+            </Panel>
+        </Grid>
+    </DockPanel>
+</UserControl>

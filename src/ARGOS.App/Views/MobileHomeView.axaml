@@ -147,7 +147,7 @@
                 <StackPanel Spacing="10">
                     <Image Source="avares://ARGOS.App/Assets/Icons/concerto.png" Width="44" Height="44" HorizontalAlignment="Left"/>
                     <TextBlock Text="Bienvenue dans CHIMERA" FontSize="21" FontWeight="SemiBold" Foreground="#1F1F1F"/>
-                    <TextBlock Text="Pour ta première connexion, indique ton identité. Elle sert à ton adresse de messagerie BSPP et à tes documents."
+                    <TextBlock Text="Pour ta première connexion, indique ton identité. Elle sert à ton adresse de messagerie OUTLOOK et à tes documents."
                                FontSize="13" Foreground="#605E5C" TextWrapping="Wrap"/>
                     <TextBlock Text="Prénom" FontSize="12.5" FontWeight="SemiBold" Foreground="#323130" Margin="0,6,0,0"/>
                     <TextBox Text="{Binding IdentityPrenom}" Watermark="Jean" FontSize="15" CornerRadius="0" Padding="10,8"/>

@@ -146,3 +146,28 @@ public sealed class OperaSendRequest
     /// <summary>Export PDF enregistré sur le poste : seulement tracé dans l'historique des envois.</summary>
     public bool LogOnly { get; set; }
 }
+
+/// <summary>
+/// Calque de tuiles d'une carte copiée sur le serveur (format GameMapStorage) :
+/// pixel au zoom z = ((FactorX × x), (TileSize − FactorY × y)) × 2^z, x vers l'est et y vers le nord en mètres.
+/// </summary>
+public sealed class OperaMapInfo
+{
+    public string Id { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public double SizeInMeters { get; set; }
+    public int TileSize { get; set; } = 256;
+    public double FactorX { get; set; }
+    public double FactorY { get; set; }
+    public int MinZoom { get; set; }
+    public int MaxZoom { get; set; }
+    public string Extension { get; set; } = "png";
+    public bool HasTiles { get; set; }
+
+    /// <summary>Carte sans tuiles : quadrillage seul, à la taille du terrain.</summary>
+    public static OperaMapInfo Grid(OperaMap map) => new()
+    {
+        Id = map.Id, Name = map.Name, SizeInMeters = map.WorldSize, TileSize = 256,
+        FactorX = 256 / map.WorldSize, FactorY = 256 / map.WorldSize, MinZoom = 0, MaxZoom = 6
+    };
+}

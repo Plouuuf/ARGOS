@@ -41,6 +41,7 @@ public static class AppContentFactory
         ArgosApps.Ilias => new IliasAppView { DataContext = new IliasAppViewModel(desktop) },
         ArgosApps.Mail => new MailAppView { DataContext = new MailAppViewModel(desktop) },
         ArgosApps.Sigtao => new SigtaoAppView { DataContext = new SigtaoAppViewModel(desktop) },
+        ArgosApps.Ordres => new Argos.Views.Apps.Opera.OperaAppView { DataContext = new Argos.ViewModels.Opera.OperaAppViewModel(desktop) },
         ArgosApps.Navigateur => new Argos.Views.Apps.Intradef.IntradefAppView { DataContext = new Argos.ViewModels.Intradef.IntradefAppViewModel(desktop) },
         ArgosApps.Explorateur => new ExplorateurView { DataContext = new ExplorateurViewModel(desktop) },
         ArgosApps.BlocNotes => new BlocNotesView { DataContext = new BlocNotesViewModel(desktop, app.Id, null) },

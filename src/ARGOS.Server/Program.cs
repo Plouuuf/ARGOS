@@ -11,6 +11,14 @@ public static class Program
     {
         try
         {
+            // Copie des cartes ARMA 3 pour OPÉRA (ligne de commande sur le VPS, serveur arrêté ou non).
+            if (args.Contains("--cartes"))
+            {
+                var config = new ConfigurationBuilder().SetBasePath(AppContext.BaseDirectory)
+                    .AddJsonFile("appsettings.json", optional: true).AddJsonFile("appsettings.Local.json", optional: true).Build();
+                var store = new OperaMapStore(new StaticOptions<MapsOptions>(config.GetSection("Maps").Get<MapsOptions>() ?? new MapsOptions()));
+                return await MapDownloader.RunAsync(args, store.Folder);
+            }
             await RunServerAsync(args);
             return 0;
         }
@@ -32,7 +40,7 @@ public static class Program
         // Secrets locaux (non versionnés) : appsettings.Local.json à côté de l'exécutable.
         builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
 
-        builder.Services.Configure<ArgosServerOptions>(builder.Configuration.GetSection("CHIMERA"));
+        builder.Services.Configure<ArgosServerOptions>(builder.Configuration.GetSection("ARGOS"));
         builder.Services.Configure<DiscordOAuthOptions>(builder.Configuration.GetSection("Discord"));
         builder.Services.AddSingleton<AuthSessionStore>();
         builder.Services.AddSingleton<PersistentDiscordSessionStore>();
@@ -52,6 +60,9 @@ public static class Program
         builder.Services.AddSingleton<SigtaoService>();
         builder.Services.AddSingleton<IliasService>();
         builder.Services.AddSingleton<IntradefService>();
+        builder.Services.Configure<MapsOptions>(builder.Configuration.GetSection("Maps"));
+        builder.Services.AddSingleton<OperaMapStore>();
+        builder.Services.AddSingleton<OperaService>();
         builder.Services.AddSingleton<MailService>();
         builder.Services.AddSingleton<FilesService>();
         builder.Services.AddSingleton<PrinterService>();
@@ -291,6 +302,44 @@ public static class Program
         {
             var user = await AuthenticateAsync(context, oauth);
             return user is null ? Results.Unauthorized() : ToResult(await service.DeleteAsync(user, id));
+        });
+
+        // ===== OPÉRA : ordres de mission, carte et suivi =====
+
+        app.MapGet("/api/opera/state", async (HttpContext context, DiscordOAuthService oauth, OperaService service) =>
+        {
+            var user = await AuthenticateAsync(context, oauth);
+            return user is null ? Results.Unauthorized() : Results.Ok(service.Snapshot(user));
+        });
+
+        app.MapPost("/api/opera/orders", async (MissionOrder order, HttpContext context, DiscordOAuthService oauth, OperaService service) =>
+        {
+            var user = await AuthenticateAsync(context, oauth);
+            return user is null ? Results.Unauthorized() : ToResult(await service.SaveAsync(user, order));
+        });
+
+        app.MapPost("/api/opera/orders/{id}/delete", async (string id, HttpContext context, DiscordOAuthService oauth, OperaService service) =>
+        {
+            var user = await AuthenticateAsync(context, oauth);
+            return user is null ? Results.Unauthorized() : ToResult(await service.DeleteAsync(user, id));
+        });
+
+        app.MapPost("/api/opera/orders/{id}/send", async (string id, OperaSendRequest request, HttpContext context, DiscordOAuthService oauth, OperaService service) =>
+        {
+            var user = await AuthenticateAsync(context, oauth);
+            return user is null ? Results.Unauthorized() : ToResult(await service.SendAsync(user, id, request));
+        }).WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(25L * 1024 * 1024));
+
+        app.MapGet("/api/opera/maps/{map}", async (string map, HttpContext context, DiscordOAuthService oauth, OperaMapStore maps) =>
+            await AuthenticateAsync(context, oauth) is null ? Results.Unauthorized() : Results.Ok(maps.Info(map)));
+
+        app.MapGet("/api/opera/maps/{map}/{z:int}/{x:int}/{y:int}", async (string map, int z, int x, int y, HttpContext context,
+            DiscordOAuthService oauth, OperaMapStore maps) =>
+        {
+            if (await AuthenticateAsync(context, oauth) is null) return Results.Unauthorized();
+            return maps.Tile(map, z, x, y) is { } path
+                ? Results.File(path, path.EndsWith(".webp", StringComparison.Ordinal) ? "image/webp" : "image/png")
+                : Results.NotFound();
         });
 
         // ===== Messagerie =====
@@ -597,5 +646,12 @@ public static class Program
         if (string.IsNullOrEmpty(provided))
             return false;
         return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(provided), Encoding.UTF8.GetBytes(expected));
+    }
+
+    private sealed class StaticOptions<T>(T value) : Microsoft.Extensions.Options.IOptionsMonitor<T>
+    {
+        public T CurrentValue => value;
+        public T Get(string? name) => value;
+        public IDisposable? OnChange(Action<T, string?> listener) => null;
     }
 }

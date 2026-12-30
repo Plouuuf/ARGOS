@@ -1,139 +1,99 @@
-# ARGOS
+# CHIMERA
 
-Poste de travail BSPP du serveur **Val De Marne Simulation** : un bureau Windows 10 avec les logiciels
-métier (ADAGIO ODE, ADAGIO REMISE, eFIBI, Ilias, Mail, MCO, SIGTAO), accessible uniquement aux membres
-du Discord VDMS ayant le rôle BSPP.
+Logiciel interne de la **Section Chimera** (serveur de simulation ARMA 3) : un poste Windows 10 simulé,
+accessible uniquement aux membres du Discord de la Section ayant le rôle d'accès. Connexion sous bandeau
+« DIFFUSION RESTREINTE », réseau Ethernet « INTRADEF ».
 
-Plateformes : **Windows**, **macOS**, **iPhone / iPad**, **Android**. Même base technique que SIMCALL
-(.NET 9, Avalonia 11.3).
+Plateformes : **Windows**, **macOS**, **iPhone / iPad**, **Android** (.NET 9, Avalonia 11.3).
 
-## Version 0.1 — le socle
+> Le dépôt, les projets et l'exécutable gardent leur nom technique historique (`ARGOS.*`, `ARGOS.exe`) :
+> c'est ce qui permet aux postes déjà installés de recevoir les mises à jour. Tout ce qui est affiché s'appelle CHIMERA.
 
-- Écran de verrouillage Windows 10 (heure, date, fond d'écran BSPP).
-- Écran de connexion : connexion **Discord** dans le navigateur, whitelist par rôle, avatar et pseudo Discord,
-  « Utiliser un autre compte Discord ».
-- « Bienvenue », puis le bureau : icônes (double-clic), fenêtres déplaçables / redimensionnables / réduites /
-  agrandies, barre des tâches, menu Démarrer (liste alphabétique + vignettes), zone de notification,
-  « Afficher le Bureau », notifications.
-- Téléphone : écran d'accueil avec les mêmes applications, chacune en plein écran.
-- iPad : bureau Windows complet.
-- Serveur : connexion Discord, niveaux d'accès, revérification des rôles toutes les 5 minutes, temps réel
-  (WebSocket), liste des engins, point d'entrée pour les intégrations (SIMCALL, eFIBI).
+## Applications
 
-Les applications métier affichent pour l'instant une page « arrive dans une prochaine version ».
+| Application | Rôle |
+|---|---|
+| **CONCERTO** | Gestion de l'unité : dossiers des personnels, grades de l'armée de Terre, rôles et qualifications (affectation, fonctions, qualifications, compétences, services, cursus), synchronisés depuis Discord et modifiables à la main. |
+| **EUREKA** | Documentation et publications internes, par public (tous, encadrement, RH / ADMIN). |
+| **OPÉRA** | Ordres de mission : rédaction en cinq paragraphes, plan de la zone d'opérations sur carte ARMA 3, suivi de l'avancement (unités, objectifs, annotations, itinéraires, zones), export PDF, publication Discord, envoi par courriel. |
+| **TAK** | Suivi tactique (à définir avec le script ARMA). |
+| **OUTLOOK** | Messagerie interne (`@chimera.intradef`). |
+| **Intradef** | Navigateur simulé : pages de l'intranet modifiables par les administrateurs, réservées par rôle Discord. |
+| Accessoires | Explorateur, Bloc-notes, Calculatrice, Imprimante, Corbeille, Paramètres. |
 
 ## Arborescence
 
 ```text
-src/ARGOS.Shared    Contrats communs (connexion, temps réel, applications, engins)
-src/ARGOS.Server    Serveur : Discord OAuth, WebSocket, API
-src/ARGOS.App       Interface commune : écrans, bureau, vue mobile
+src/ARGOS.Shared    Contrats communs, générateur PDF (ordres de mission)
+src/ARGOS.Server    Serveur : Discord OAuth, WebSocket, API, cartes ARMA 3
+src/ARGOS.App       Interface commune : écrans, bureau, applications, vue mobile
 src/ARGOS.Desktop   Exécutable Windows + macOS
 src/ARGOS.iOS       iPhone + iPad
 src/ARGOS.Android   Android (APK)
 ```
 
-## Mise en route
+## Installer le serveur (VPS Windows)
 
-### 1. Application Discord
+1. Dans le [portail développeur Discord](https://discord.com/developers/applications), créer l'application
+   CHIMERA, puis **Bot › Reset Token** (aucun « Privileged Gateway Intent »). Inviter le bot sur le serveur
+   Discord de la Section : `https://discord.com/oauth2/authorize?client_id=<ID>&scope=bot&permissions=0`.
+2. Copier le paquet serveur (artefact « ARGOS-server » de la CI, ou ARGOS-server.zip de la dernière version publiée) dans un dossier du VPS, puis
+   clic droit sur `INSTALLER-ARGOS.cmd` › *Exécuter en tant qu'administrateur*. Le script demande
+   l'adresse publique, le Client ID, le secret OAuth2, l'ID du serveur Discord, le rôle d'accès et le jeton du bot.
+   **Les secrets se saisissent uniquement sur le VPS.**
+3. Ajouter l'adresse de retour affichée à la fin (`…/auth/discord/callback`) dans *OAuth2 › Redirects*.
+4. Compléter si besoin `appsettings.Local.json` :
+   - `Discord:ConcertoRoles` : pour chaque rôle CONCERTO, l'ID du rôle Discord correspondant (synchronisé à chaque connexion) ;
+   - `Discord:AppRoles` : rôles qui ouvrent chaque application (`ordres` = rôle de rédaction OPÉRA ; tout le monde lit) ;
+   - `Discord:LevelRoles` : encadrement, administration.
 
-Dans le [portail développeur Discord](https://discord.com/developers/applications), créer une application
-(ou réutiliser celle de SIMCALL) et ajouter l'adresse de retour OAuth2 :
+Options utiles : `-PublicBaseUrl`, `-Port`, `-OperaRoleIds`, `-OperaWebhookUrl`, `-EncadrementRoleIds`,
+`-AdministrationRoleIds`. Relançable sans risque : les réglages existants sont gardés.
 
-```text
-http://46.105.78.32:8092/auth/discord/callback
+Le serveur se met ensuite à jour tout seul à partir des versions publiées sur GitHub, et distribue les mises à jour aux postes.
+
+## Cartes ARMA 3 (OPÉRA)
+
+Chaque ordre de mission choisit sa carte (Altis, Stratis, Tanoa, Malden, Livonia, VR). Sans copie sur le
+serveur, OPÉRA affiche un quadrillage de grille ; avec la copie, la carte topographique. Pour copier les cartes
+sur le VPS (source : atlas.plan-ops.fr, format GameMapStorage), serveur arrêté ou non :
+
+```powershell
+.\INSTALLER-ARGOS.cmd -Cartes                                  # toutes les cartes
+.\INSTALLER-ARGOS.cmd -Cartes -ListeCartes altis,stratis -ZoomMax 6
+# ou directement :
+.\ARGOS.Server.exe --cartes altis,stratis --zoom-max 6
 ```
 
-### 2. Serveur
+Les tuiles vont dans `data\cartes\<carte>\` (dossier modifiable par `Maps:Folder`). La copie reprend où elle
+s'est arrêtée ; une carte supprimée du dossier redevient un quadrillage. Vérifier avec l'auteur
+d'atlas.plan-ops.fr les conditions d'utilisation des cartes avant l'ouverture.
 
-Créer `src/ARGOS.Server/appsettings.Local.json` (jamais versionné) :
+## Ordres de mission sur Discord
 
-```json
-{
-  "ARGOS": { "AccessKey": "une-longue-cle-aleatoire" },
-  "Discord": {
-    "ClientId": "…",
-    "ClientSecret": "…",
-    "PublicBaseUrl": "http://46.105.78.32:8092",
-    "RequiredRoleId": "ID du rôle BSPP",
-    "LevelRoles": {
-      "operateur": "ID du rôle opérateur 18",
-      "encadrement": "ID des rôles chef de garde, officier (séparés par des virgules)",
-      "administration": "ID du rôle développeur"
-    }
-  }
-}
+Créer un webhook dans le salon des ordres (salon › Modifier › Intégrations › Webhooks › Copier l'URL), puis :
+
+```powershell
+.\INSTALLER-ARGOS.cmd -OperaWebhookUrl "https://discord.com/api/webhooks/…"
 ```
 
-Puis :
+L'adresse reste dans `appsettings.Local.json` (`Webhooks:Opera`), jamais dans le dépôt.
+
+## Développement
 
 ```bash
-dotnet run --project src/ARGOS.Server
+dotnet run --project src/ARGOS.Server      # port 8092, réglages dans src/ARGOS.Server/appsettings.Local.json
+dotnet run --project src/ARGOS.Desktop     # F11 : plein écran / fenêtre
+dotnet test                                # tests serveur et captures d'écran (ARGOS_SCREENSHOTS=dossier)
 ```
 
-Le serveur écoute sur le port **8092** (SIMCALL reste sur 8080 ; adresse de retour Discord déjà autorisée).
+Pour viser un serveur de test, placer un `argos.local.json` à côté de l'exécutable :
+`{ "ServerUrl": "http://127.0.0.1:8092" }`.
 
-### 3. Poste ordinateur
-
-```bash
-dotnet run --project src/ARGOS.Desktop
-```
-
-ARGOS s'ouvre en plein écran ; **F11** bascule en fenêtre. Pour viser un serveur de test, placer un
-`argos.local.json` à côté de l'exécutable : `{ "ServerUrl": "http://127.0.0.1:8092" }`.
-
-### 4. iPhone / iPad et Android
+iPhone / iPad et Android :
 
 ```bash
 dotnet workload install ios android
 dotnet build src/ARGOS.iOS -c Release -f net9.0-ios -r iossimulator-arm64
 dotnet publish src/ARGOS.Android -c Release -f net9.0-android
 ```
-
-Identifiant d'application : `fr.vdms.argos` (profil de provisionnement à créer sur le compte Apple Developer).
-
-## Tester une notification
-
-Avec un poste connecté :
-
-```bash
-curl -X POST http://127.0.0.1:8092/api/integrations/notify \
-  -H "X-Argos-Key: une-longue-cle-aleatoire" -H "Content-Type: application/json" \
-  -d '{"type":"notify","title":"ADAGIO ODE","text":"Nouvel ordre de départ","appId":"adagio-ode"}'
-```
-
-Ajouter `?userId=<ID Discord>` pour ne viser qu'un joueur. C'est la même entrée qu'utiliseront SIMCALL
-(décroché d'un 18) et le script eFIBI.
-
-## Export des ODE sur Discord
-
-À chaque impression (ou réimpression) d'un ODE, l'image de la feuille et un résumé sont publiés dans un salon
-Discord. Créer un webhook (salon › Modifier › Intégrations › Webhooks › Nouveau webhook › Copier l'URL), puis sur le VPS :
-
-```powershell
-cd C:\ARGOS
-.\INSTALLER-ARGOS.cmd -OdeWebhookUrl "https://discord.com/api/webhooks/…"
-```
-
-L'adresse reste dans `appsettings.Local.json` (section `Webhooks:Ode`), jamais dans le dépôt.
-
-## Notifications Discord (messages privés)
-
-Quand un joueur n'a pas ARGOS ouvert, le bot ARGOS lui envoie un message privé Discord : nouveau mail,
-feuille de garde validée sur laquelle il figure, compte-rendu SIGTAO qui lui est adressé. Chacun règle ses
-notifications dans Paramètres › Notifications Discord (avec un bouton d'essai).
-
-1. Discord Developer Portal › application ARGOS (ou une nouvelle) › **Bot** › *Reset Token* › copier le jeton.
-   Aucun « Privileged Gateway Intent » n'est nécessaire.
-2. Inviter le bot sur le serveur VDMS : *OAuth2 › URL Generator*, scope `bot`, aucune permission
-   (`https://discord.com/oauth2/authorize?client_id=<ID>&scope=bot&permissions=0`).
-3. Sur le VPS :
-
-```powershell
-cd C:\ARGOS
-.\INSTALLER-ARGOS.cmd -DiscordBotToken "jeton du bot"
-```
-
-Le jeton reste dans `appsettings.Local.json` (section `Discord:BotToken`), jamais dans le dépôt ; sans jeton,
-les notifications sont simplement désactivées. Les joueurs doivent autoriser les messages privés des membres
-du serveur VDMS (sinon Discord refuse le message, erreur 50007).

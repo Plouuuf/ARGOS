@@ -66,7 +66,7 @@ public sealed class DiscordBotMessenger(IOptionsMonitor<DiscordOAuthOptions> opt
                     ["title"] = Limit(message.Title, 256),
                     ["description"] = Limit(message.Description, 300),
                     ["color"] = message.Color,
-                    ["footer"] = new { text = "CHIMERA · VDMS" },
+                    ["footer"] = new { text = "CHIMERA · Section Chimera" },
                     ["timestamp"] = DateTimeOffset.UtcNow.ToString("O")
                 };
                 var payload = new Dictionary<string, object>
@@ -153,7 +153,7 @@ public sealed class DiscordBotMessenger(IOptionsMonitor<DiscordOAuthOptions> opt
         if (code == CannotSendToUser)
         {
             logger.LogDebug("Bot Discord : {DiscordId} n'accepte pas les messages privés (50007).", discordId);
-            return new(false, "Discord refuse le message : autorise les messages privés des membres du serveur VDMS "
+            return new(false, "Discord refuse le message : autorise les messages privés des membres du serveur Section Chimera "
                               + "(paramètres de confidentialité du serveur) et vérifie que le bot CHIMERA est bien sur ce serveur.");
         }
         if (status == HttpStatusCode.Unauthorized)

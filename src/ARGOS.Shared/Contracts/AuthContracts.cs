@@ -1,7 +1,7 @@
 namespace Argos.Shared.Contracts;
 
 /// <summary>
-/// Niveaux d'accès ARGOS, calculés par le serveur à partir des rôles Discord VDMS.
+/// Niveaux d'accès ARGOS, calculés par le serveur à partir des rôles Discord de la Section.
 /// Un joueur peut en cumuler plusieurs. « sapeur » correspond au rôle obligatoire.
 /// </summary>
 public static class AccessLevels
@@ -126,12 +126,12 @@ public sealed record TokenValidationRequest(string Token);
 /// <summary>Réponse à POST /auth/discord/validate.</summary>
 public sealed record TokenValidationResponse(bool Valid, bool Reauthenticate, string? Error, ArgosUserDto? User);
 
-/// <summary>Identité saisie à la première connexion : « Prénom » et « NOM », adresse BSPP qui en découle.</summary>
+/// <summary>Identité saisie à la première connexion : « Prénom » et « NOM », adresse OUTLOOK qui en découle.</summary>
 public sealed class UserIdentity
 {
     public string Prenom { get; set; } = string.Empty;
     public string Nom { get; set; } = string.Empty;
-    /// <summary>Adresse de messagerie BSPP (calculée par le serveur).</summary>
+    /// <summary>Adresse de messagerie OUTLOOK (calculée par le serveur).</summary>
     public string Email { get; set; } = string.Empty;
     /// <summary>Vrai quand prénom et nom sont renseignés.</summary>
     public bool Complete => Prenom.Length > 0 && Nom.Length > 0;

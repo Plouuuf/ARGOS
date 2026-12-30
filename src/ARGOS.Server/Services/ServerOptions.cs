@@ -14,10 +14,10 @@ public sealed class DiscordOAuthOptions
     /// <summary>Adresse publique du serveur ARGOS ; le retour Discord arrive sur {PublicBaseUrl}/auth/discord/callback.</summary>
     public string PublicBaseUrl { get; set; } = string.Empty;
 
-    /// <summary>Serveur Discord VDMS.</summary>
+    /// <summary>Serveur Discord de la Section Chimera.</summary>
     public string GuildId { get; set; } = string.Empty;
 
-    /// <summary>Rôle obligatoire pour ouvrir une session ARGOS (whitelist BSPP). Donne le niveau « sapeur ».</summary>
+    /// <summary>Rôle obligatoire pour ouvrir une session ARGOS (liste blanche). Donne le niveau « sapeur ».</summary>
     public string RequiredRoleId { get; set; } = string.Empty;
 
     /// <summary>
@@ -40,7 +40,7 @@ public sealed class DiscordOAuthOptions
 
     /// <summary>
     /// Identifiant(s) Discord des développeurs d'ARGOS (séparés par des virgules) : accès à tout,
-    /// sans les rôles Discord habituels (il faut seulement être membre du Discord VDMS).
+    /// sans les rôles Discord habituels (il faut seulement être membre du Discord de la Section).
     /// </summary>
     public string DeveloperUserIds { get; set; } = string.Empty;
 

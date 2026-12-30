@@ -9,7 +9,7 @@ namespace Argos.Server.Services;
 
 /// <summary>
 /// Connexion Discord (OAuth2, scopes identify + guilds.members.read), sur le modèle de SIMCALL.
-/// Le joueur doit être membre du Discord VDMS avec le rôle <see cref="DiscordOAuthOptions.RequiredRoleId"/> ;
+/// Le joueur doit être membre du Discord de la Section avec le rôle <see cref="DiscordOAuthOptions.RequiredRoleId"/> ;
 /// ses autres rôles donnent les niveaux d'accès ARGOS (<see cref="AccessLevels"/>).
 /// </summary>
 public sealed class DiscordOAuthService(
@@ -236,7 +236,7 @@ public sealed class DiscordOAuthService(
             return new(false, userResponse.StatusCode is System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden,
                 "Impossible de lire le compte Discord.", null);
         if (!memberResponse.IsSuccessStatusCode)
-            return new(false, true, "Accès refusé : tu n'es pas membre du Discord Val De Marne Simulation.", null);
+            return new(false, true, "Accès refusé : tu n'es pas membre du Discord de la Section Chimera.", null);
 
         var discordUser = JsonSerializer.Deserialize<DiscordUser>(await userResponse.Content.ReadAsStringAsync(), JsonOptions);
         var member = JsonSerializer.Deserialize<DiscordMember>(await memberResponse.Content.ReadAsStringAsync(), JsonOptions);
