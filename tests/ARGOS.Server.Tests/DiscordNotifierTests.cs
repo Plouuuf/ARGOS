@@ -27,8 +27,8 @@ public sealed class DiscordNotifierTests : IDisposable
         _db = new OdeDatabase(Path.Combine(_dir, "argos.db"));
         _preferences = new NotificationPreferencesService(_db);
         _notifier = new DiscordNotifier(_preferences, _messenger, id => _online.Contains(id), NullLogger<DiscordNotifier>.Instance);
-        var serverOptions = new OdeServiceTests.StaticMonitor<ArgosServerOptions>(new ArgosServerOptions { AccessKey = "test" });
-        var oauth = new DiscordOAuthService(new OdeServiceTests.StaticMonitor<DiscordOAuthOptions>(new DiscordOAuthOptions()),
+        var serverOptions = new TestOptions.StaticMonitor<ArgosServerOptions>(new ArgosServerOptions { AccessKey = "test" });
+        var oauth = new DiscordOAuthService(new TestOptions.StaticMonitor<DiscordOAuthOptions>(new DiscordOAuthOptions()),
             new AuthSessionStore(), new PersistentDiscordSessionStore(serverOptions), NullLogger<DiscordOAuthService>.Instance);
         _hub = new RealtimeHub(oauth, NullLogger<RealtimeHub>.Instance);
     }
@@ -125,60 +125,6 @@ public sealed class DiscordNotifierTests : IDisposable
         var secondaire = _messenger.Sent.Single(s => s.DiscordId == "4");
         Assert.Contains("lea.durand@chimera.intradef", secondaire.Message.Description);
         Assert.DoesNotContain(_messenger.Sent, s => s.DiscordId == "1");
-    }
-
-    [Fact]
-    public async Task Garde_validee_un_message_par_personne_sans_doublon()
-    {
-        var sigtao = new SigtaoService(_db, _hub, _notifier);
-        await sigtao.SaveMilitaryAsync(Chef, new MilitaryRecord { Nom = "Durand", Prenom = "Léa", Grade = "Caporal", DiscordUserId = "300" });
-        await sigtao.SaveMilitaryAsync(Chef, new MilitaryRecord { Nom = "Petit", Prenom = "Marc", Grade = "Sergent", DiscordUserId = "400" });
-        await sigtao.SaveMilitaryAsync(Chef, new MilitaryRecord { Nom = "Sans", Prenom = "Discord", Grade = "Sapeur" });
-        var all = sigtao.Snapshot(Chef).Military;
-        var lea = all.Single(m => m.Nom == "Durand").Id;
-        var marc = all.Single(m => m.Nom == "Petit").Id;
-        var sans = all.Single(m => m.Nom == "Sans").Id;
-        var date = DateTime.Today.AddDays(1).ToString("yyyy-MM-dd");
-
-        FeuilleGarde Feuille(string marcPoste) => new()
-        {
-            Date = date, Centre = "CRET",
-            Service = [new GardeAffectation { Poste = GardePostes.ChefDeGarde, MilitaryId = lea }],
-            Engins =
-            [
-                new GardeEngin
-                {
-                    Engin = "VSAV 947 CRET", Type = "VSAV",
-                    Postes =
-                    [
-                        new GardeAffectation { Poste = "C/A", MilitaryId = lea },
-                        new GardeAffectation { Poste = marcPoste, MilitaryId = marc },
-                        new GardeAffectation { Poste = "EQP2", MilitaryId = sans }
-                    ]
-                }
-            ]
-        };
-
-        // Simple enregistrement : aucune notification.
-        Assert.True((await sigtao.SaveGardeAsync(Chef, Feuille("COND"), false)).Ok);
-        Assert.Equal(0, await _notifier.FlushAsync());
-
-        // Validation : un message par militaire relié à Discord, postes regroupés.
-        Assert.True((await sigtao.SaveGardeAsync(Chef, Feuille("COND"), true)).Ok);
-        Assert.Equal(2, await _notifier.FlushAsync());
-        var leaMessage = _messenger.Sent.Single(s => s.DiscordId == "300").Message;
-        Assert.StartsWith("🚒", leaMessage.Title);
-        Assert.Contains(GardePostes.ChefDeGarde, leaMessage.Description);
-        Assert.Contains("C/A VSAV 947 CRET", leaMessage.Description);
-        Assert.Contains("COND VSAV 947 CRET", _messenger.Sent.Single(s => s.DiscordId == "400").Message.Description);
-
-        // Nouvelle validation sans changement : rien ; changement de poste pour Marc : lui seul est prévenu.
-        Assert.True((await sigtao.SaveGardeAsync(Chef, Feuille("COND"), true)).Ok);
-        Assert.Equal(0, await _notifier.FlushAsync());
-        Assert.True((await sigtao.SaveGardeAsync(Chef, Feuille("EQP"), true)).Ok);
-        Assert.Equal(1, await _notifier.FlushAsync());
-        Assert.Equal("400", _messenger.Sent.Last().DiscordId);
-        Assert.Contains("EQP VSAV 947 CRET", _messenger.Sent.Last().Message.Description);
     }
 
     [Fact]

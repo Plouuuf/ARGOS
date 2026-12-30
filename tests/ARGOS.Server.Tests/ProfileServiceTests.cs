@@ -20,11 +20,11 @@ public sealed class ProfileServiceTests : IDisposable
     {
         Directory.CreateDirectory(_dir);
         _db = new OdeDatabase(Path.Combine(_dir, "argos.db"));
-        var serverOptions = new OdeServiceTests.StaticMonitor<ArgosServerOptions>(new ArgosServerOptions { AccessKey = "test" });
+        var serverOptions = new TestOptions.StaticMonitor<ArgosServerOptions>(new ArgosServerOptions { AccessKey = "test" });
         _sessions = new PersistentDiscordSessionStore(serverOptions);
         _sessions.Save(_token, "42", "Pseudo", "rafraichissement");
         _profiles = new ProfileService(_db, _sessions);
-        var oauth = new DiscordOAuthService(new OdeServiceTests.StaticMonitor<DiscordOAuthOptions>(new DiscordOAuthOptions()),
+        var oauth = new DiscordOAuthService(new TestOptions.StaticMonitor<DiscordOAuthOptions>(new DiscordOAuthOptions()),
             new AuthSessionStore(), _sessions, NullLogger<DiscordOAuthService>.Instance, _profiles);
         _mail = new MailService(_db, new RealtimeHub(oauth, NullLogger<RealtimeHub>.Instance));
 

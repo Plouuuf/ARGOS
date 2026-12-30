@@ -3,7 +3,6 @@ using System.Globalization;
 using Argos.Services;
 using Argos.Shared.Contracts;
 using Argos.Views.Apps;
-using Argos.Views.Apps.Ode;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 
@@ -330,18 +329,6 @@ public sealed partial class DesktopViewModel : ViewModelBase
                 ShowNotification(message.Title ?? "CHIMERA", message.Text ?? string.Empty, app?.Icon);
                 break;
 
-            case RealtimeTypes.OdeChanged:
-                _ = ArgosSession.Current?.Ode.RefreshAsync();
-                break;
-
-            case RealtimeTypes.RemiseChanged:
-                _ = ArgosSession.Current?.Remise.RefreshAsync();
-                break;
-
-            case RealtimeTypes.McoChanged:
-                _ = ArgosSession.Current?.Mco.RefreshAsync();
-                break;
-
             case RealtimeTypes.SigtaoChanged:
                 _ = ArgosSession.Current?.Sigtao.RefreshAsync();
                 break;
@@ -364,9 +351,6 @@ public sealed partial class DesktopViewModel : ViewModelBase
 
         }
     }
-
-    /// <summary>Ouvre la fenêtre « Prise d'appel » d'une fiche d'appel.</summary>
-    public void OpenCall(string callId) => OpenWindow(OdeWindows.PriseAppel(this, callId));
 
     public void ShowNotification(string title, string text, Bitmap? icon = null)
     {

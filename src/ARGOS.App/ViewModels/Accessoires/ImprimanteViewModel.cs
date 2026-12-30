@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using Argos.Services;
 using Argos.Shared.Contracts;
-using Argos.Views.Apps.Ode;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 
@@ -34,8 +33,8 @@ public sealed class ImprimanteViewModel : ViewModelBase, IDisposable
         DeleteCommand = new RelayCommand(() => _ = RunAsync($"api/printer/jobs/{_selectedId}/delete", "Document supprimé de l'imprimante."), () => CanDelete);
         OpenInterventionCommand = new RelayCommand(() =>
         {
-            if (Selected?.InterventionId is { Length: > 0 } id) _desktop.OpenWindow(OdeWindows.Intervention(_desktop, id));
-        }, () => Selected?.InterventionId is { Length: > 0 });
+            // Les fiches d'intervention (ADAGIO) n'existent plus dans CHIMERA.
+        }, () => false);
         RefreshCommand = new RelayCommand(() => _ = Store?.RefreshAsync());
         if (Store is { } store)
         {

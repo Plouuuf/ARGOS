@@ -46,17 +46,33 @@
                     </StackPanel>
                 </StackPanel>
 
-                <!-- Garde (lecture seule : mise à jour par la validation des feuilles de garde) -->
+                <!-- Rôles de la Section Chimera (cochés sur le poste de travail ou synchronisés depuis Discord) -->
                 <StackPanel IsVisible="{Binding !IsNew}">
-                    <TextBlock Classes="section" Text="GARDE"/>
-                    <Border Classes="group">
-                        <Border Classes="row">
-                            <Grid ColumnDefinitions="Auto,*">
-                                <TextBlock Classes="label" Text="Dernière garde"/>
-                                <TextBlock Grid.Column="1" Classes="value" Text="{Binding DerniereGarde}" HorizontalAlignment="Right" Margin="12,0,0,0"/>
-                            </Grid>
-                        </Border>
-                    </Border>
+                    <TextBlock Classes="section" Text="RÔLES"/>
+                    <ItemsControl ItemsSource="{Binding RoleCategories}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,8">
+                                    <TextBlock Classes="caption" Text="{Binding Name}" Margin="16,4,16,4"/>
+                                    <Border Classes="group">
+                                        <ItemsControl ItemsSource="{Binding Roles}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Classes="row">
+                                                        <Grid ColumnDefinitions="*,Auto">
+                                                            <TextBlock Classes="label" Text="{Binding Name}"/>
+                                                            <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsChecked}" IsEnabled="{Binding CanEdit}"
+                                                                          OnContent="" OffContent=""/>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Border>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
 
                 <!-- Identité -->

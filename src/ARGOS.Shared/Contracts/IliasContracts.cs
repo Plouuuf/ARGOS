@@ -1,7 +1,7 @@
 namespace Argos.Shared.Contracts;
 
 // =====================================================================
-// ILIAS : documents de formation et réglementaires, formations, questionnaires, suivi pédagogique.
+// EUREKA (ex-ILIAS) : documents de formation et réglementaires, formations, questionnaires, suivi pédagogique.
 // Administration documentaire : rôle Discord « Accès RH/ADMIN ».
 // =====================================================================
 
@@ -9,16 +9,14 @@ namespace Argos.Shared.Contracts;
 public static class IliasAudiences
 {
     public const string Tous = "Tous";
-    public const string Ode = "Opérateurs ADAGIO ODE";
-    public const string Remise = "Gestion ADAGIO REMISE";
+    public const string Encadrement = "Encadrement";
     public const string RhAdmin = "RH / ADMIN";
 
-    public static readonly IReadOnlyList<string> All = [Tous, Ode, Remise, RhAdmin];
+    public static readonly IReadOnlyList<string> All = [Tous, Encadrement, RhAdmin];
 
     public static bool Allows(string? audience, IReadOnlyCollection<string> levels) => audience switch
     {
-        Ode => AccessLevels.CanUse(levels, ArgosApps.AdagioOde) || AccessLevels.IsRhAdmin(levels),
-        Remise => AccessLevels.CanUse(levels, ArgosApps.AdagioRemise) || AccessLevels.IsRhAdmin(levels),
+        Encadrement => levels.Contains(AccessLevels.Encadrement) || levels.Contains(AccessLevels.Administration) || AccessLevels.IsRhAdmin(levels),
         RhAdmin => AccessLevels.IsRhAdmin(levels),
         _ => true
     };

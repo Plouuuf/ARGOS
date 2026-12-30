@@ -492,7 +492,6 @@ public sealed partial class ShellViewModel : ViewModelBase
         StatusText = null;
 
         ArgosSession.Current = new ArgosSession(user, _auth.SessionToken!);
-        _ = ArgosSession.Current.Ode.RefreshAsync();
         Desktop = new DesktopViewModel(user, Avatar, LockSession, () => _ = SignOutAsync())
         {
             RestartRequested = () => _ = RestartAsync(),

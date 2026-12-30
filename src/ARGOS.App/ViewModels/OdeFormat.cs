@@ -1,9 +1,9 @@
 using System.Globalization;
 using Argos.Shared.Contracts;
 
-namespace Argos.ViewModels.Ode;
+namespace Argos.ViewModels;
 
-/// <summary>Mises en forme communes d'ADAGIO (dates à la française, heure locale du poste).</summary>
+/// <summary>Mises en forme communes (dates à la française, heure locale du poste).</summary>
 public static class OdeFormat
 {
     public static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
@@ -29,12 +29,6 @@ public static class OdeFormat
     {
         if (span < TimeSpan.Zero) span = TimeSpan.Zero;
         return $"{(int)span.TotalHours:00}:{span.Minutes:00}:{span.Seconds:00}";
-    }
-
-    public static string Nature(string? code)
-    {
-        if (string.IsNullOrWhiteSpace(code)) return "Non renseignée";
-        return Natures.Find(code)?.Display ?? code;
     }
 
     public static string OrDash(string? value) => string.IsNullOrWhiteSpace(value) ? "—" : value;

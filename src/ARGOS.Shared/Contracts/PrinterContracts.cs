@@ -33,3 +33,11 @@ public sealed class PrinterSnapshot
     public List<PrintJob> Jobs { get; set; } = [];
     public bool CanManageAll { get; set; }
 }
+
+/// <summary>Impression d'un document quelconque sur l'imprimante virtuelle.</summary>
+public sealed class PrintDocumentRequest
+{
+    public string Kind { get; set; } = "Document";
+    public string Title { get; set; } = string.Empty;
+    public string? ImagePng { get; set; }
+}

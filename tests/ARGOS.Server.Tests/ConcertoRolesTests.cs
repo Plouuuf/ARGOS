@@ -25,8 +25,8 @@ public sealed class ConcertoRolesTests : IDisposable
     {
         Directory.CreateDirectory(_dir);
         _db = new OdeDatabase(Path.Combine(_dir, "chimera.db"));
-        var serverOptions = new OdeServiceTests.StaticMonitor<ArgosServerOptions>(new ArgosServerOptions { AccessKey = "test" });
-        var oauth = new DiscordOAuthService(new OdeServiceTests.StaticMonitor<DiscordOAuthOptions>(new DiscordOAuthOptions()),
+        var serverOptions = new TestOptions.StaticMonitor<ArgosServerOptions>(new ArgosServerOptions { AccessKey = "test" });
+        var oauth = new DiscordOAuthService(new TestOptions.StaticMonitor<DiscordOAuthOptions>(new DiscordOAuthOptions()),
             new AuthSessionStore(), new PersistentDiscordSessionStore(serverOptions), NullLogger<DiscordOAuthService>.Instance);
         _sigtao = new SigtaoService(_db, new RealtimeHub(oauth, NullLogger<RealtimeHub>.Instance));
         var now = DateTimeOffset.UtcNow;

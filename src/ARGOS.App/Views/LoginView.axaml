@@ -122,7 +122,7 @@
                        FontWeight="Light"
                        HorizontalAlignment="Center"/>
             <TextBlock Grid.Row="1"
-                       Text="Ton compte Discord est relié à plusieurs personnages. Chacun a sa messagerie, ses comptes-rendus et ses gardes."
+                       Text="Ton compte Discord est relié à plusieurs personnages. Chacun a sa messagerie, ses comptes-rendus et ses ordres de mission."
                        FontSize="13"
                        Opacity="0.85"
                        TextWrapping="Wrap"

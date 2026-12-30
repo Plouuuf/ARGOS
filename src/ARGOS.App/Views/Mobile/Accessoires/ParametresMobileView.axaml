@@ -314,7 +314,7 @@
                             </Border>
                             <Border Classes="row">
                                 <Grid ColumnDefinitions="*,Auto">
-                                    <TextBlock Classes="label" TextWrapping="Wrap" Text="Feuilles de garde"/>
+                                    <TextBlock Classes="label" TextWrapping="Wrap" Text="Ordres de mission"/>
                                     <ToggleSwitch Grid.Column="1" IsChecked="{Binding DiscordGarde}" IsEnabled="{Binding DiscordDetailsEnabled}"
                                                   OnContent="" OffContent="" MinWidth="0" Margin="8,0,0,0"/>
                                 </Grid>

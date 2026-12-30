@@ -10,9 +10,6 @@ public sealed class ArgosSession
         User = user;
         Token = token;
         Api = new ApiClient(token);
-        Ode = new OdeStore(Api);
-        Remise = new RemiseStore(Api);
-        Mco = new McoStore(Api);
         Sigtao = new SigtaoStore(Api);
         Ilias = new IliasStore(Api);
         Mail = new MailStore(Api);
@@ -26,16 +23,13 @@ public sealed class ArgosSession
     public ArgosUserDto User { get; set; }
     public string Token { get; }
     public ApiClient Api { get; }
-    public OdeStore Ode { get; }
-    public RemiseStore Remise { get; }
-    public McoStore Mco { get; }
     public SigtaoStore Sigtao { get; }
     public IliasStore Ilias { get; }
     public MailStore Mail { get; }
     public FilesStore Files { get; }
     public PrinterStore Printer { get; }
 
-    /// <summary>Nom d'opérateur affiché dans ADAGIO (en majuscules).</summary>
+    /// <summary>Nom d'opérateur en majuscules.</summary>
     public string OperatorName => User.DisplayName.Trim().ToUpperInvariant();
 
     public bool HasLevel(string level) => User.Levels.Contains(level);

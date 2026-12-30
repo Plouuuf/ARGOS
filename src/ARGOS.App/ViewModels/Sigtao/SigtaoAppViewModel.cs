@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using Argos.Services;
 using Argos.Shared.Contracts;
-using Argos.ViewModels.Ode;
 using Argos.Views.Apps.Sigtao;
 using Avalonia.Media.Imaging;
 
@@ -45,7 +44,7 @@ public sealed class HabilitationChoice(string code, string label, bool selected)
 /// </summary>
 public sealed partial class SigtaoAppViewModel : ViewModelBase, IDisposable
 {
-    public enum Page { Accueil, ComptesRendus, Compagnie, Comptes, Annuaire, Historique, Garde, Planning, Services, Statistiques }
+    public enum Page { Accueil, ComptesRendus, Compagnie, Comptes, Annuaire, Historique }
 
     private readonly DesktopViewModel _desktop;
     private Page _page = Page.Accueil;
@@ -92,9 +91,6 @@ public sealed partial class SigtaoAppViewModel : ViewModelBase, IDisposable
         ToggleImportCommand = new RelayCommand(() => ImportVisible = !ImportVisible, () => Rights.ManageCompany);
         ImportCommand = new RelayCommand(() => _ = ImportAsync(), () => Rights.ManageCompany);
 
-        InitGarde();
-        InitServices();
-        InitStatistiques();
         SigtaoImages.AvatarLoaded += Build;
         if (ArgosSession.Current is { } session)
         {
@@ -119,8 +115,6 @@ public sealed partial class SigtaoAppViewModel : ViewModelBase, IDisposable
             foreach (var p in Enum.GetNames<Page>()) OnPropertyChanged("Is" + p);
             Message = null;
             if (value == Page.Historique) _ = LoadHistoryAsync();
-            if (value == Page.Services) OpenService(null);   // on repart de la liste des services
-            if (value == Page.Statistiques) _ = LoadStatistiquesAsync();
         }
     }
 
@@ -130,10 +124,6 @@ public sealed partial class SigtaoAppViewModel : ViewModelBase, IDisposable
     public bool IsComptes => CurrentPage == Page.Comptes;
     public bool IsAnnuaire => CurrentPage == Page.Annuaire;
     public bool IsHistorique => CurrentPage == Page.Historique;
-    public bool IsGarde => CurrentPage == Page.Garde;
-    public bool IsPlanning => CurrentPage == Page.Planning;
-    public bool IsServices => CurrentPage == Page.Services;
-    public bool IsStatistiques => CurrentPage == Page.Statistiques;
 
     public RelayCommand NavigateCommand { get; }
     public RelayCommand NewReportCommand { get; }
@@ -248,7 +238,6 @@ public sealed partial class SigtaoAppViewModel : ViewModelBase, IDisposable
     {
         if (Store is { } store) await store.RefreshAsync();
         if (CurrentPage == Page.Historique) await LoadHistoryAsync();
-        if (CurrentPage == Page.Statistiques) await LoadStatistiquesAsync();
     }
 
     private void Build()
@@ -299,9 +288,6 @@ public sealed partial class SigtaoAppViewModel : ViewModelBase, IDisposable
         BuildMilitary();
         BuildAccounts();
         BuildDirectory();
-        BuildGarde();
-        BuildPlanning();
-        BuildServices();
     }
 
     private ReportRow RowOf(CompteRendu r)
@@ -315,9 +301,9 @@ public sealed partial class SigtaoAppViewModel : ViewModelBase, IDisposable
 
     private void BuildReports()
     {
-        var q = VdmsMap.Normalize(ReportSearch);
+        var q = TextSearch.Normalize(ReportSearch);
         Fill(Reports, Snapshot.Reports
-            .Where(r => q.Length == 0 || VdmsMap.Normalize(string.Join(" ", r.NumDoc, r.AuthorNom, r.AuthorPrenom, r.Objet, r.Reference,
+            .Where(r => q.Length == 0 || TextSearch.Normalize(string.Join(" ", r.NumDoc, r.AuthorNom, r.AuthorPrenom, r.Objet, r.Reference,
                 r.DestNom, r.Date.ToLocalTime().ToString("dd/MM/yyyy"))).Contains(q))
             .OrderByDescending(r => r.Date).ThenByDescending(r => r.CreatedAt)
             .Select(RowOf));
@@ -334,10 +320,10 @@ public sealed partial class SigtaoAppViewModel : ViewModelBase, IDisposable
 
     private void BuildMilitary()
     {
-        var q = VdmsMap.Normalize(MilitarySearch);
+        var q = TextSearch.Normalize(MilitarySearch);
         Fill(Military, Snapshot.Military
             .Where(m => StatusFilter == "Tous" || m.Status == StatusFilter)
-            .Where(m => q.Length == 0 || VdmsMap.Normalize(string.Join(" ", m.Nom, m.Prenom, m.Grade, BsppGrades.Short(m.Grade), m.Nid,
+            .Where(m => q.Length == 0 || TextSearch.Normalize(string.Join(" ", m.Nom, m.Prenom, m.Grade, BsppGrades.Short(m.Grade), m.Nid,
                 m.Unite, m.Affectation, m.Section, m.Fonction)).Contains(q))
             .Select(MilitaryRowOf));
         OnPropertyChanged(nameof(MilitaryCount));
@@ -345,10 +331,10 @@ public sealed partial class SigtaoAppViewModel : ViewModelBase, IDisposable
 
     private void BuildDirectory()
     {
-        var q = VdmsMap.Normalize(DirectorySearch);
+        var q = TextSearch.Normalize(DirectorySearch);
         Fill(Directory, Snapshot.Military
             .Where(m => m.Status == MilitaryStatuses.Actif)
-            .Where(m => q.Length == 0 || VdmsMap.Normalize(string.Join(" ", m.Nom, m.Prenom, m.Grade, BsppGrades.Short(m.Grade), m.Nid)).Contains(q))
+            .Where(m => q.Length == 0 || TextSearch.Normalize(string.Join(" ", m.Nom, m.Prenom, m.Grade, BsppGrades.Short(m.Grade), m.Nid)).Contains(q))
             .Select(m => MilitaryRowOf(m) with { WriteCommand = WriteTo(m) }));
     }
 
@@ -466,10 +452,10 @@ public sealed partial class SigtaoAppViewModel : ViewModelBase, IDisposable
 
     private void BuildHistory()
     {
-        var q = VdmsMap.Normalize(HistorySearch);
+        var q = TextSearch.Normalize(HistorySearch);
         Fill(History, _history
             .Where(j => HistoryFilter == "Toutes" || j.Action == HistoryFilter)
-            .Where(j => q.Length == 0 || VdmsMap.Normalize($"{j.UserName} {j.Target} {j.Details}").Contains(q)));
+            .Where(j => q.Length == 0 || TextSearch.Normalize($"{j.UserName} {j.Target} {j.Details}").Contains(q)));
     }
 
     private void ShowMessage(string text, bool error)
@@ -489,7 +475,6 @@ public sealed partial class SigtaoAppViewModel : ViewModelBase, IDisposable
         SigtaoImages.AvatarLoaded -= Build;
         if (ArgosSession.Current is { } session)
             session.Sigtao.Changed -= Build;
-        DisposeGarde();
     }
 }
 

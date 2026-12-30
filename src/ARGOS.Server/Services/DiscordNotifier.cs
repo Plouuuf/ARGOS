@@ -318,7 +318,7 @@ public sealed class DiscordNotifier : BackgroundService
     public static int ColorOf(NotificationKind kind) => kind switch
     {
         NotificationKind.Mail => 0x1D4ED8,
-        NotificationKind.Garde => 0xC8102E,
+        NotificationKind.Garde => 0x0B2A66,
         NotificationKind.CompteRendu => 0x13294B,
         _ => 0x2F855A
     };

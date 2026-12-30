@@ -49,13 +49,7 @@ public static class Program
             sp.GetRequiredService<ILogger<DiscordNotifier>>()));
         builder.Services.AddHostedService(sp => sp.GetRequiredService<DiscordNotifier>());
         builder.Services.AddSingleton(_ => new OdeDatabase());
-        builder.Services.AddSingleton<OdeService>();
-        builder.Services.AddSingleton<RemiseService>();
-        builder.Services.AddHostedService<GardeReleveService>();
-        builder.Services.AddSingleton<McoService>();
         builder.Services.AddSingleton<SigtaoService>();
-        builder.Services.Configure<EfibiOptions>(builder.Configuration.GetSection("Efibi"));
-        builder.Services.AddSingleton<EfibiService>();
         builder.Services.AddSingleton<IliasService>();
         builder.Services.AddSingleton<MailService>();
         builder.Services.AddSingleton<FilesService>();
@@ -159,220 +153,6 @@ public static class Program
 
         // ===== Données (jeton d'application requis) =====
 
-        app.MapGet("/api/engins", async (HttpContext context, DiscordOAuthService oauth) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : Results.Ok(EnginsCatalog.All);
-        });
-
-        // ===== ADAGIO ODE =====
-
-        var ode = app.MapGroup("/api/ode").AddEndpointFilter(AppWriteFilter(ArgosApps.AdagioOde));
-
-        ode.MapGet("/state", async (HttpContext context, DiscordOAuthService oauth, OdeService service) =>
-            await AuthenticateAsync(context, oauth) is null ? Results.Unauthorized() : Results.Ok(service.Snapshot()));
-
-        ode.MapGet("/journal", async (HttpContext context, DiscordOAuthService oauth, OdeService service, int? limit) =>
-            await AuthenticateAsync(context, oauth) is null ? Results.Unauthorized() : Results.Ok(service.Journal(limit ?? 500)));
-
-        ode.MapPost("/calls", async (HttpContext context, DiscordOAuthService oauth, OdeService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            if (user is null) return Results.Unauthorized();
-            return Results.Ok(await service.CreateCallAsync(user));
-        });
-
-        ode.MapGet("/calls/{id}", async (string id, HttpContext context, DiscordOAuthService oauth, OdeService service) =>
-        {
-            if (await AuthenticateAsync(context, oauth) is null) return Results.Unauthorized();
-            var call = service.GetCall(id);
-            return call is null ? Results.NotFound() : Results.Ok(call);
-        });
-
-        // ?status=Enregistré | Transmis : enregistrer la fiche et changer son statut.
-        ode.MapPut("/calls/{id}", async (string id, CallRecord call, string? status, HttpContext context, DiscordOAuthService oauth, OdeService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            if (user is null) return Results.Unauthorized();
-            call.Id = id;
-            return ToResult(await service.UpdateCallAsync(user, call, status));
-        });
-
-        ode.MapPost("/calls/{id}/events", async (string id, TextRequest request, HttpContext context, DiscordOAuthService oauth, OdeService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : ToResult(await service.AddCallEventAsync(user, id, request.Text));
-        });
-
-        ode.MapPost("/calls/{id}/sans-suite", async (string id, SansSuiteRequest request, HttpContext context, DiscordOAuthService oauth, OdeService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : ToResult(await service.CloseWithoutDepartureAsync(user, id, request.Procedure, request.Reason));
-        });
-
-        ode.MapGet("/history", async (HttpContext context, DiscordOAuthService oauth, OdeService service, DateTimeOffset? from, DateTimeOffset? to) =>
-        {
-            if (await AuthenticateAsync(context, oauth) is null) return Results.Unauthorized();
-            var end = to ?? DateTimeOffset.UtcNow.AddDays(1);
-            var start = from ?? end.AddDays(-30);
-            return Results.Ok(service.History(start, end));
-        });
-
-        ode.MapPost("/interventions/{id}/procedure", async (string id, ProcedureChangeRequest request, HttpContext context, DiscordOAuthService oauth, OdeService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : ToResult(await service.ChangeProcedureAsync(user, id, request));
-        });
-
-        ode.MapPost("/calls/{id}/link", async (string id, LinkCallRequest request, HttpContext context, DiscordOAuthService oauth, OdeService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : ToResult(await service.LinkCallAsync(user, id, request.InterventionId));
-        });
-
-        ode.MapPost("/interventions", async (CreateOdeRequest request, HttpContext context, DiscordOAuthService oauth, OdeService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            if (user is null) return Results.Unauthorized();
-            var (result, _) = await service.CreateOdeAsync(user, request);
-            return ToResult(result);
-        });
-
-        ode.MapPost("/interventions/{id}/status", async (string id, EnginStatusRequest request, HttpContext context, DiscordOAuthService oauth, OdeService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : ToResult(await service.SetEnginStatusAsync(user, id, request.Nom, request.Status));
-        });
-
-        ode.MapPost("/interventions/{id}/messages", async (string id, TextRequest request, string? kind, HttpContext context, DiscordOAuthService oauth, OdeService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : ToResult(await service.AddInterventionMessageAsync(user, id, request.Text, kind == "renfort" ? "renfort" : "message"));
-        });
-
-        ode.MapPost("/interventions/{id}/printed/{order:int}", async (string id, int order, PrintRequest? request, HttpContext context,
-            DiscordOAuthService oauth, OdeService service, DiscordWebhookService webhook, PrinterService printer) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            if (user is null) return Results.Unauthorized();
-            var result = await service.MarkPrintedAsync(user, id, order);
-            if (!result.Ok) return ToResult(result);
-
-            byte[]? png = null;
-            try
-            {
-                if (!string.IsNullOrWhiteSpace(request?.ImagePng) && request.ImagePng.Length < 12_000_000)
-                    png = Convert.FromBase64String(request.ImagePng);
-            }
-            catch (FormatException) { }
-            var intervention = service.GetIntervention(id);
-            var departure = intervention?.Orders.FirstOrDefault(o => o.Number == order);
-
-            // Imprimante virtuelle : le document part dans la file du centre et est conservé.
-            if (intervention is not null && departure is not null)
-                await printer.SubmitAsync(user, new PrintJob
-                {
-                    Kind = "ODE", Title = $"ODE {intervention.Number} n°{departure.Number}", InterventionId = intervention.Id,
-                    InterventionNumber = intervention.Number, OrderNumber = departure.Number, Reprint = departure.PrintCount > 1
-                }, png);
-
-            // Export de l'ODE dans le salon Discord (image de la feuille envoyée par le poste).
-            if (!webhook.OdeEnabled)
-                return Results.Ok(result with { Id = PrintDiscord.Disabled });
-            var sent = intervention is not null && departure is not null
-                       && await webhook.SendOdeAsync(intervention, departure, user.DisplayName, png);
-            return Results.Ok(result with { Id = sent ? PrintDiscord.Sent : PrintDiscord.Failed });
-        });
-
-        ode.MapPost("/interventions/{id}/close", async (string id, HttpContext context, DiscordOAuthService oauth, OdeService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : ToResult(await service.CloseInterventionAsync(user, id));
-        });
-
-        // ===== ADAGIO REMISE =====
-
-        var remise = app.MapGroup("/api/remise").AddEndpointFilter(AppWriteFilter(ArgosApps.AdagioRemise));
-
-        remise.MapGet("/state", async (HttpContext context, DiscordOAuthService oauth, RemiseService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : Results.Ok(service.Snapshot(user));
-        });
-
-        remise.MapGet("/journal", async (HttpContext context, DiscordOAuthService oauth, OdeService service, int? limit) =>
-        {
-            if (await AuthenticateAsync(context, oauth) is null) return Results.Unauthorized();
-            return Results.Ok(service.Journal(limit ?? 2000).Where(j => RemiseJournal.IsRemise(j.Action)).ToList());
-        });
-
-        remise.MapPost("/engins", async (SaveEnginRequest request, HttpContext context, DiscordOAuthService oauth, RemiseService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : ToResult(await service.SaveEnginAsync(user, request));
-        });
-
-        remise.MapPost("/items", async (MaterielItem item, HttpContext context, DiscordOAuthService oauth, RemiseService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : ToResult(await service.SaveItemAsync(user, item));
-        });
-
-        remise.MapPost("/verifications", async (VerificationRequest request, HttpContext context, DiscordOAuthService oauth, RemiseService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : ToResult(await service.VerifyAsync(user, request));
-        });
-
-        remise.MapPost("/maintenances", async (AnomalyRequest request, HttpContext context, DiscordOAuthService oauth, RemiseService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : ToResult(await service.ReportAnomalyAsync(user, request));
-        });
-
-        remise.MapPost("/maintenances/{id}/repairs", async (string id, RepairRequest request, HttpContext context, DiscordOAuthService oauth, RemiseService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : ToResult(await service.AddRepairAsync(user, id, request));
-        });
-
-        remise.MapPost("/maintenances/{id}/close", async (string id, CloseMaintenanceRequest request, HttpContext context, DiscordOAuthService oauth, RemiseService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : ToResult(await service.CloseMaintenanceAsync(user, id, request));
-        });
-
-        remise.MapPost("/stocks", async (StockRequest request, HttpContext context, DiscordOAuthService oauth, RemiseService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : ToResult(await service.MoveStockAsync(user, request));
-        });
-
-        // ===== MCO (main courante opérationnelle) =====
-
-        var mco = app.MapGroup("/api/mco").AddEndpointFilter(AppWriteFilter(ArgosApps.Mco));
-
-        mco.MapGet("/state", async (HttpContext context, DiscordOAuthService oauth, McoService service) =>
-            await AuthenticateAsync(context, oauth) is null ? Results.Unauthorized() : Results.Ok(service.Snapshot()));
-
-        mco.MapPost("/reports", async (McoReport report, HttpContext context, DiscordOAuthService oauth, McoService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : ToResult(await service.SaveAsync(user, report));
-        });
-
-        mco.MapPost("/reports/{id}/validate", async (string id, HttpContext context, DiscordOAuthService oauth, McoService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : ToResult(await service.ValidateAsync(user, id));
-        });
-
-        mco.MapPost("/reports/{id}/archive", async (string id, HttpContext context, DiscordOAuthService oauth, McoService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : ToResult(await service.ArchiveAsync(user, id));
-        });
-
         // ===== SIGTAO =====
 
         var sigtao = app.MapGroup("/api/sigtao").AddEndpointFilter(AppWriteFilter(ArgosApps.Sigtao));
@@ -390,16 +170,6 @@ public static class Program
         });
 
         // Statistiques de présence aux gardes (feuilles validées) : quiconque a accès à SIGTAO.
-        sigtao.MapGet("/statistiques", async (int? jours, HttpContext context, DiscordOAuthService oauth, SigtaoService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            if (user is null) return Results.Unauthorized();
-            if (!AccessLevels.CanUse(user.Levels, ArgosApps.Sigtao))
-                return Results.Json(new OdeResult(false, $"Accès refusé : ton rôle Discord ne permet pas d'utiliser {AppLabel(ArgosApps.Sigtao)}."),
-                    statusCode: StatusCodes.Status403Forbidden);
-            return Results.Ok(service.Statistiques(jours ?? GardeStatistiquesPeriodes.Defaut));
-        });
-
         sigtao.MapPost("/military", async (MilitaryRecord record, HttpContext context, DiscordOAuthService oauth, SigtaoService service) =>
         {
             var user = await AuthenticateAsync(context, oauth);
@@ -438,53 +208,10 @@ public static class Program
             return user is null ? Results.Unauthorized() : ToResult(await service.SaveReportAsync(user, report));
         });
 
-        sigtao.MapPost("/gardes", async (SaveGardeRequest request, HttpContext context, DiscordOAuthService oauth, SigtaoService service,
-            RemiseService remise) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            if (user is null) return Results.Unauthorized();
-            var saved = await service.SaveGardeAsync(user, request.Feuille, request.Valider);
-            if (!saved.Ok || !request.Valider || service.Garde(saved.Id!) is not { } feuille) return ToResult(saved);
-            // Validation : les engins sont armés dans ADAGIO REMISE (équipage, non armé = indisponible).
-            var armed = await remise.ArmFromGardeAsync(user, feuille);
-            return ToResult(new OdeResult(true, armed.Error, saved.Id));
-        });
-
-        sigtao.MapPost("/gardes/moi", async (SelfGardeRequest request, HttpContext context, DiscordOAuthService oauth, SigtaoService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : ToResult(await service.SelfAssignAsync(user, request));
-        });
-
-        // Services de la compagnie : ajout, rôle, observations ou retrait d'un militaire.
-        sigtao.MapPost("/services", async (ServiceMemberRequest request, HttpContext context, DiscordOAuthService oauth, SigtaoService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            return user is null ? Results.Unauthorized() : ToResult(await service.SaveServiceMemberAsync(user, request));
-        });
-
         sigtao.MapPost("/reports/{id}/delete",async (string id, HttpContext context, DiscordOAuthService oauth, SigtaoService service) =>
         {
             var user = await AuthenticateAsync(context, oauth);
             return user is null ? Results.Unauthorized() : ToResult(await service.DeleteDraftAsync(user, id));
-        });
-
-        // ===== eFiBi (lecture seule, rôle eFIBI obligatoire : données de santé) =====
-
-        app.MapPost("/api/efibi/search", async (EfibiQuery query, HttpContext context, DiscordOAuthService oauth, EfibiService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            if (user is null) return Results.Unauthorized();
-            if (!AccessLevels.CanUse(user.Levels, ArgosApps.Efibi)) return Results.StatusCode(StatusCodes.Status403Forbidden);
-            return Results.Ok(await service.SearchAsync(query));
-        });
-
-        app.MapGet("/api/efibi/records/{id:long}", async (long id, HttpContext context, DiscordOAuthService oauth, EfibiService service) =>
-        {
-            var user = await AuthenticateAsync(context, oauth);
-            if (user is null) return Results.Unauthorized();
-            if (!AccessLevels.CanUse(user.Levels, ArgosApps.Efibi)) return Results.StatusCode(StatusCodes.Status403Forbidden);
-            return Results.Ok(await service.GetAsync(user, id));
         });
 
         // ===== ILIAS =====
@@ -747,7 +474,7 @@ public static class Program
         });
 
         print.MapPost("/submit", async (PrintDocumentRequest request, HttpContext context, DiscordOAuthService oauth, PrinterService printer,
-            SigtaoService sigtaoService, DiscordWebhookService webhooks) =>
+            DiscordWebhookService webhooks) =>
         {
             var user = await AuthenticateAsync(context, oauth);
             if (user is null) return Results.Unauthorized();
@@ -759,13 +486,6 @@ public static class Program
                 Kind = string.IsNullOrWhiteSpace(request.Kind) ? "Document" : request.Kind.Trim(),
                 Title = string.IsNullOrWhiteSpace(request.Title) ? "Document" : request.Title.Trim()
             }, png);
-            // Feuille de garde : publication sur le salon Discord des gardes.
-            if (!string.IsNullOrWhiteSpace(request.GardeId) && sigtaoService.Garde(request.GardeId) is { } garde)
-            {
-                if (!webhooks.GardeEnabled) return Results.Ok(new OdeResult(true, null, PrintDiscord.Disabled));
-                var sent = await webhooks.SendGardeAsync(garde, user.DisplayName, png);
-                return Results.Ok(new OdeResult(true, null, sent ? PrintDiscord.Sent : PrintDiscord.Failed));
-            }
             return Results.Ok(new OdeResult(true, null, job.Id));
         }).WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(20L * 1024 * 1024));
 
@@ -783,7 +503,7 @@ public static class Program
 
         // ===== Intégrations serveur à serveur (clé ARGOS:AccessKey dans l'en-tête X-Argos-Key) =====
 
-        // Notification de test, et base des futurs liens SIMCALL / eFIBI.
+        // Notification de test, et base des futurs liens avec le serveur ARMA.
         // Corps : { "type": "notify", "title": "…", "text": "…", "appId": "…" } ; ?userId=… pour un seul joueur.
         app.MapPost("/api/integrations/notify", async (HttpContext context, RealtimeMessage message, RealtimeHub hub) =>
         {
@@ -796,26 +516,6 @@ public static class Program
                 ? await hub.BroadcastAsync(notification, context.RequestAborted)
                 : await hub.SendToUserAsync(userId, notification, context.RequestAborted, allProfiles: true);
             return Results.Ok(new { sent });
-        });
-
-        // SIMCALL : un opérateur décroche un appel au 18 → fiche d'appel créée et prise d'appel ouverte sur son poste.
-        app.MapPost("/api/integrations/simcall/answered", async (HttpContext context, SimcallCallAnswered message, OdeService service, DiscordOAuthService oauth) =>
-        {
-            if (!HasIntegrationKey(context, accessKey))
-                return Results.Unauthorized();
-            var user = oauth.FindKnownUser(message.DiscordUserId)
-                       ?? new ArgosUserDto(message.DiscordUserId, message.OperatorName, null, [AccessLevels.Sapeur]);
-            var call = await service.OnSimcallAnsweredAsync(message, user);
-            return Results.Ok(new { callId = call.Id });
-        });
-
-        // SIMCALL : fin de l'appel → la durée de l'appel est figée sur la fiche.
-        app.MapPost("/api/integrations/simcall/ended", async (HttpContext context, SimcallCallEnded message, OdeService service) =>
-        {
-            if (!HasIntegrationKey(context, accessKey))
-                return Results.Unauthorized();
-            await service.OnSimcallEndedAsync(message);
-            return Results.Ok();
         });
 
         await app.RunAsync();
@@ -848,10 +548,10 @@ public static class Program
 
     private static string AppLabel(string appId) => appId switch
     {
-        ArgosApps.AdagioOde => "ADAGIO ODE",
-        ArgosApps.AdagioRemise => "ADAGIO REMISE",
-        ArgosApps.Mco => "la MCO",
-        ArgosApps.Sigtao => "SIGTAO",
+        ArgosApps.Concerto => "CONCERTO",
+        ArgosApps.Eureka => "EUREKA",
+        ArgosApps.Ordres => "OPÉRA",
+        ArgosApps.Tak => "TAK",
         _ => appId
     };
 

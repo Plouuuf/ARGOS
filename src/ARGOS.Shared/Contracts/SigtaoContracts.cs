@@ -245,9 +245,6 @@ public sealed class SigtaoSnapshot
     public List<UserAccount> Accounts { get; set; } = [];
     public List<CompteRendu> Reports { get; set; } = [];
     /// <summary>Feuilles de garde de J-62 à J+62.</summary>
-    public List<FeuilleGarde> Gardes { get; set; } = [];
-    /// <summary>Membres des services de la compagnie (un élément par service de <see cref="SigtaoServices.All"/>).</summary>
-    public List<ServiceAffectations> Services { get; set; } = [];
     public SigtaoRights Rights { get; set; } = new();
     public string? MyDossierId { get; set; }
     public string? MyAccountId { get; set; }
@@ -346,8 +343,7 @@ public static class RosterImport
             var record = new MilitaryRecord
             {
                 Grade = grade.Grade,
-                Unite = "17e Cie",
-                Affectation = EnginsCatalog.Creteil,
+                Unite = "Section Chimera",
                 Status = MilitaryStatuses.Actif
             };
             var mention = MentionRx.Match(line);
@@ -371,10 +367,10 @@ public static class RosterImport
                 record.Nom = string.Join(" ", words).ToUpperInvariant();
             }
 
-            // CS d'affectation cité dans la fonction (« Chef de Centre Adjoint CS CRET »).
-            foreach (var cs in new[] { EnginsCatalog.Creteil, EnginsCatalog.MaisonsAlfort, EnginsCatalog.Mass })
-                if (record.Fonction.Contains("CS " + cs, StringComparison.OrdinalIgnoreCase))
-                    record.Affectation = cs;
+            // Affectation citée dans la fonction (« Team Leader CHOC66 »).
+            foreach (var unit in ChimeraRoles.Categories[0].Roles)
+                if (record.Fonction.Contains(unit.Split(' ')[0], StringComparison.OrdinalIgnoreCase))
+                    record.Affectation = unit;
 
             if (record.Prenom.Length > 0 || record.Nom.Length > 0 || record.DiscordUserId.Length > 0)
                 list.Add(record);

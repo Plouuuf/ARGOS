@@ -19,8 +19,8 @@ public sealed class PrinterServiceTests : IDisposable
         PrinterService.Dir = Path.Combine(_dir, "print");
         PrinterService.Step = TimeSpan.FromMilliseconds(20);
         var db = new OdeDatabase(Path.Combine(_dir, "argos.db"));
-        var serverOptions = new OdeServiceTests.StaticMonitor<ArgosServerOptions>(new ArgosServerOptions { AccessKey = "test" });
-        var oauth = new DiscordOAuthService(new OdeServiceTests.StaticMonitor<DiscordOAuthOptions>(new DiscordOAuthOptions()),
+        var serverOptions = new TestOptions.StaticMonitor<ArgosServerOptions>(new ArgosServerOptions { AccessKey = "test" });
+        var oauth = new DiscordOAuthService(new TestOptions.StaticMonitor<DiscordOAuthOptions>(new DiscordOAuthOptions()),
             new AuthSessionStore(), new PersistentDiscordSessionStore(serverOptions), NullLogger<DiscordOAuthService>.Instance);
         var hub = new RealtimeHub(oauth, NullLogger<RealtimeHub>.Instance);
         _files = new FilesService(db, hub);

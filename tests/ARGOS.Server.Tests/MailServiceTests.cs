@@ -18,8 +18,8 @@ public sealed class MailServiceTests : IDisposable
     {
         Directory.CreateDirectory(_dir);
         _db = new OdeDatabase(Path.Combine(_dir, "argos.db"));
-        var serverOptions = new OdeServiceTests.StaticMonitor<ArgosServerOptions>(new ArgosServerOptions { AccessKey = "test" });
-        var oauth = new DiscordOAuthService(new OdeServiceTests.StaticMonitor<DiscordOAuthOptions>(new DiscordOAuthOptions()),
+        var serverOptions = new TestOptions.StaticMonitor<ArgosServerOptions>(new ArgosServerOptions { AccessKey = "test" });
+        var oauth = new DiscordOAuthService(new TestOptions.StaticMonitor<DiscordOAuthOptions>(new DiscordOAuthOptions()),
             new AuthSessionStore(), new PersistentDiscordSessionStore(serverOptions), NullLogger<DiscordOAuthService>.Instance);
         _mail = new MailService(_db, new RealtimeHub(oauth, NullLogger<RealtimeHub>.Instance));
         _db.SaveDoc(OdeDatabase.RemiseTables.Military, "m1", DateTimeOffset.UtcNow, new MilitaryRecord

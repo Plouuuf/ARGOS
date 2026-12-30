@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.Text.Json;
 using Argos.Services;
 using Argos.Shared.Contracts;
-using Argos.ViewModels.Ode;
 using Argos.Views.Apps.Ilias;
 using Avalonia.Platform.Storage;
 
@@ -240,12 +239,12 @@ public sealed class IliasAppViewModel : ViewModelBase, IDisposable
     private void BuildDocuments()
     {
         var s = S;
-        var q = VdmsMap.Normalize(Search);
+        var q = TextSearch.Normalize(Search);
         var inCategory = _categoryId is null ? null : Descendants(_categoryId);
         Fill(Documents, s.Documents
             .Where(d => !d.Archived || CanAdmin)
             .Where(d => inCategory is null || inCategory.Contains(d.CategoryId))
-            .Where(d => q.Length == 0 || VdmsMap.Normalize($"{d.Title} {d.Description} {d.Keywords}").Contains(q))
+            .Where(d => q.Length == 0 || TextSearch.Normalize($"{d.Title} {d.Description} {d.Keywords}").Contains(q))
             .OrderBy(d => d.Title)
             .Select(DocRowOf));
         OnPropertyChanged(nameof(CategoryTitle));

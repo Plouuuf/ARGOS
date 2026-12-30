@@ -17,7 +17,7 @@ public static class AccessLevels
     /// <summary>Rôle Discord « Accès RH/ADMIN » : gestion de la compagnie dans SIGTAO, tous les comptes-rendus.</summary>
     public const string RhAdmin = "rh-admin";
 
-    /// <summary>Accès à une application (rôle Discord de l'application) : « app:adagio-ode ».</summary>
+    /// <summary>Accès à une application (rôle Discord de l'application) : « app:ordres ».</summary>
     public static string App(string appId) => "app:" + appId;
 
     /// <summary>
