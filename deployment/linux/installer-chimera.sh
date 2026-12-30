@@ -11,6 +11,8 @@
 #   --cartes [altis,stratis,...]           copie les cartes ARMA 3 d'OPÉRA (toutes si aucune liste)
 #   --zoom-max 6                           limite le niveau de détail des cartes (place disque)
 #   --webhook-opera URL                    salon Discord des ordres de mission
+#   --paquet ARGOS-server-linux.zip        installe ce paquet au lieu de le télécharger
+#                                          (utilisé d'office s'il est dans le dossier courant)
 #
 # Le script demande ce qui manque (application Discord, serveur, rôle d'accès) ; les secrets
 # (secret OAuth2, jeton du bot) se saisissent ici, masqués, et restent sur le VPS.
@@ -27,6 +29,7 @@ MAPS=""
 MAPS_LIST=""
 ZOOM=""
 WEBHOOK=""
+PACKAGE=""
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -38,6 +41,7 @@ while [ $# -gt 0 ]; do
             if [ $# -ge 2 ] && [ "${2#--}" = "$2" ]; then MAPS_LIST="$2"; shift 2; else shift; fi ;;
         --zoom-max) ZOOM="$2"; shift 2 ;;
         --webhook-opera) WEBHOOK="$2"; shift 2 ;;
+        --paquet) PACKAGE="$2"; shift 2 ;;
         *) echo "Option inconnue : $1"; exit 1 ;;
     esac
 done
@@ -57,11 +61,13 @@ command -v curl >/dev/null || apt-get install -y -qq curl >/dev/null
 echo "Installation du serveur CHIMERA dans $DIR"
 
 # --- 1. Fichiers du serveur ---
-step "Téléchargement de la dernière version"
+[ -z "$PACKAGE" ] && [ -f "./ARGOS-server-linux.zip" ] && PACKAGE="./ARGOS-server-linux.zip"
+step "Fichiers du serveur"
 id "$USER_NAME" >/dev/null 2>&1 || useradd --system --home-dir "$DIR" --shell /usr/sbin/nologin "$USER_NAME"
 mkdir -p "$DIR"
 tmp=$(mktemp -d)
-curl -fsSL "https://github.com/$REPO/releases/latest/download/ARGOS-server-linux.zip" -o "$tmp/serveur.zip"
+if [ -n "$PACKAGE" ]; then cp "$PACKAGE" "$tmp/serveur.zip"; ok "Paquet local : $PACKAGE"
+else curl -fsSL "https://github.com/$REPO/releases/latest/download/ARGOS-server-linux.zip" -o "$tmp/serveur.zip"; fi
 unzip -qo "$tmp/serveur.zip" -d "$tmp/serveur"
 rm -f "$tmp/serveur/appsettings.Local.json"
 systemctl stop chimera 2>/dev/null || true
