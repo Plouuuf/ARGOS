@@ -1,0 +1,85 @@
+  Determining projects to restore...
+/home/runner/work/ARGOS/ARGOS/src/ARGOS.Server/ARGOS.Server.csproj : warning NU1902: Package 'MySqlConnector' 2.4.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-473q-m89c-ghf8 [/home/runner/work/ARGOS/ARGOS/tests/ARGOS.Server.Tests/ARGOS.Server.Tests.csproj]
+  Restored /home/runner/work/ARGOS/ARGOS/tests/ARGOS.Server.Tests/ARGOS.Server.Tests.csproj (in 916 ms).
+  2 of 3 projects are up-to-date for restore.
+/home/runner/work/ARGOS/ARGOS/src/ARGOS.Server/ARGOS.Server.csproj : warning NU1902: Package 'MySqlConnector' 2.4.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-473q-m89c-ghf8
+  ARGOS.Shared -> /home/runner/work/ARGOS/ARGOS/src/ARGOS.Shared/bin/Release/net9.0/ARGOS.Shared.dll
+  ARGOS.Server -> /home/runner/work/ARGOS/ARGOS/src/ARGOS.Server/bin/Release/net9.0/ARGOS.Server.dll
+  ARGOS.Server.Tests -> /home/runner/work/ARGOS/ARGOS/tests/ARGOS.Server.Tests/bin/Release/net9.0/ARGOS.Server.Tests.dll
+Test run for /home/runner/work/ARGOS/ARGOS/tests/ARGOS.Server.Tests/bin/Release/net9.0/ARGOS.Server.Tests.dll (.NETCoreApp,Version=v9.0)
+VSTest version 17.14.2 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 9.0.23)
+[xUnit.net 00:00:00.17]   Discovering: ARGOS.Server.Tests
+[xUnit.net 00:00:00.20]   Discovered:  ARGOS.Server.Tests
+[xUnit.net 00:00:00.21]   Starting:    ARGOS.Server.Tests
+  Passed Argos.Server.Tests.RosterImportTests.Lit_le_tableau_d_effectif [182 ms]
+  Passed Argos.Server.Tests.ConcertoRolesTests.Saisie_a_la_main_tracee_dans_l_historique [509 ms]
+  Passed Argos.Server.Tests.IliasServiceTests.Formation_questionnaire_et_droits [429 ms]
+  Passed Argos.Server.Tests.ProfileServiceTests.Choix_du_profil_a_la_connexion [620 ms]
+  Passed Argos.Server.Tests.ConcertoRolesTests.Synchronisation_Discord_ne_touche_que_les_roles_configures [112 ms]
+  Passed Argos.Server.Tests.ConcertoRolesTests.Categories_des_roles [27 ms]
+  Passed Argos.Server.Tests.FilesServiceTests.Dossiers_fichiers_et_corbeille [160 ms]
+  Passed Argos.Server.Tests.MailServiceTests.Identite_de_premiere_connexion_donne_l_adresse_BSPP [43 ms]
+  Passed Argos.Server.Tests.DiscordNotifierTests.Mail_notifie_les_destinataires_pas_l_expediteur [91 ms]
+  Passed Argos.Server.Tests.SigtaoServiceTests.Droits_par_role_dossiers_import_et_compte_rendu [238 ms]
+  Passed Argos.Server.Tests.FilesServiceTests.Noms_valides [218 ms]
+  Passed Argos.Server.Tests.MailServiceTests.Repondre_a_tous [217 ms]
+  Passed Argos.Server.Tests.SigtaoServiceTests.Brouillon_ModifiableParSonRedacteurPuisTransmis [70 ms]
+  Passed Argos.Server.Tests.DiscordNotifierTests.Compte_rendu_transmis_notifie_le_destinataire [247 ms]
+  Passed Argos.Server.Tests.DiscordNotifierTests.Preferences_par_defaut_et_enregistrement [61 ms]
+  Passed Argos.Server.Tests.IntradefServiceTests.Mise_en_forme_des_pages [72 ms]
+  Passed Argos.Server.Tests.MailServiceTests.Envoi_copies_cci_et_corbeille [120 ms]
+  Passed Argos.Server.Tests.DiscordNotifierTests.Decision_preferences_et_connexion [32 ms]
+  Passed Argos.Server.Tests.MailServiceTests.Adresses [108 ms]
+[xUnit.net 00:00:01.89]   Finished:    ARGOS.Server.Tests
+  Passed Argos.Server.Tests.PrinterServiceTests.File_impression_conservation_et_droits [479 ms]
+  Passed Argos.Server.Tests.IntradefServiceTests.Pages_reservees_par_role_et_edition_admin [366 ms]
+  Passed Argos.Server.Tests.DiscordNotifierTests.Sans_bot_rien_ne_part_et_le_test_explique_pourquoi [346 ms]
+  Passed Argos.Server.Tests.DiscordNotifierTests.Echec_d_envoi_renvoie_le_message_clair [74 ms]
+  Passed Argos.Server.Tests.OperaServiceTests.Ordre_numerote_historique_et_diffusion [383 ms]
+  Passed Argos.Server.Tests.OperaServiceTests.Cartes_et_pdf [129 ms]
+
+Test Run Successful.
+Total tests: 25
+     Passed: 25
+ Total time: 2.6696 Seconds
+  Determining projects to restore...
+  Restored /home/runner/work/ARGOS/ARGOS/tests/ARGOS.Tests/ARGOS.Tests.csproj (in 412 ms).
+  2 of 3 projects are up-to-date for restore.
+  ARGOS.Shared -> /home/runner/work/ARGOS/ARGOS/src/ARGOS.Shared/bin/Release/net9.0/ARGOS.Shared.dll
+  ARGOS.App -> /home/runner/work/ARGOS/ARGOS/src/ARGOS.App/bin/Release/net9.0/ARGOS.App.dll
+  ARGOS.Tests -> /home/runner/work/ARGOS/ARGOS/tests/ARGOS.Tests/bin/Release/net9.0/ARGOS.Tests.dll
+Test run for /home/runner/work/ARGOS/ARGOS/tests/ARGOS.Tests/bin/Release/net9.0/ARGOS.Tests.dll (.NETCoreApp,Version=v9.0)
+VSTest version 17.14.2 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 9.0.23)
+[xUnit.net 00:00:00.05]   Discovering: ARGOS.Tests
+[xUnit.net 00:00:00.07]   Discovered:  ARGOS.Tests
+[xUnit.net 00:00:00.08]   Starting:    ARGOS.Tests
+  Passed Argos.Tests.Screenshots.Bureau_et_Windows [3 s]
+  Passed Argos.Tests.ScreenTests.Fenetre_principale_se_charge [214 ms]
+  Passed Argos.Tests.SigtaoScreenshots.Application_SIGTAO [1 s]
+  Passed Argos.Tests.ChimeraScreenshots.Navigateur_Intradef [485 ms]
+  Passed Argos.Tests.Screenshots.Mode_telephone [1 s]
+  Passed Argos.Tests.ScreenTests.Bureau_fenetres_menu_et_notifications [1 s]
+  Passed Argos.Tests.MailScreenshots.Application_Messagerie [467 ms]
+  Passed Argos.Tests.ChimeraScreenshots.Opera_OrdresDeMission [1 s]
+  Passed Argos.Tests.Screenshots.Ecran_de_connexion [770 ms]
+  Passed Argos.Tests.ScreenTests.Interface_telephone [119 ms]
+  Passed Argos.Tests.AccessoiresTests.Captures_accessoires [383 ms]
+  Passed Argos.Tests.AccessoiresTests.Calculatrice_comme_Windows [1 ms]
+  Passed Argos.Tests.AccessoiresTests.BlocNotes_decode_les_anciens_fichiers [1 ms]
+[xUnit.net 00:00:13.31]   Finished:    ARGOS.Tests
+  Passed Argos.Tests.IliasScreenshots.Application_ILIAS [949 ms]
+  Passed Argos.Tests.ScreenTests.Ecran_de_connexion_se_charge [147 ms]
+  Passed Argos.Tests.ScreenTests.Ecrans_de_bienvenue_et_verrouillage [59 ms]
+
+Test Run Successful.
+Total tests: 16
+     Passed: 16
+ Total time: 13.6664 Seconds
