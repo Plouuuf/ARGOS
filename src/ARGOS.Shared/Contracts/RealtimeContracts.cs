@@ -23,19 +23,10 @@ public static class RealtimeTypes
     /// <summary>Notification à afficher (coin de l'écran sur ordinateur, bandeau sur téléphone).</summary>
     public const string Notify = "notify";
 
-    /// <summary>Les données d'ADAGIO ODE ont changé : les postes rechargent l'état (Text = raison).</summary>
-    public const string OdeChanged = "ode-changed";
-
-    /// <summary>Les données d'ADAGIO REMISE ont changé (parc, matériel, maintenance, stocks).</summary>
-    public const string RemiseChanged = "remise-changed";
-
-    /// <summary>Les mains courantes (MCO) ont changé.</summary>
-    public const string McoChanged = "mco-changed";
-
-    /// <summary>SIGTAO a changé (dossiers, comptes, comptes-rendus).</summary>
+    /// <summary>CONCERTO a changé (dossiers, comptes, comptes-rendus).</summary>
     public const string SigtaoChanged = "sigtao-changed";
 
-    /// <summary>ILIAS a changé (documents, formations, questionnaires).</summary>
+    /// <summary>EUREKA a changé (documents, formations, questionnaires).</summary>
     public const string IliasChanged = "ilias-changed";
 
     /// <summary>La boîte aux lettres du destinataire a changé (envoyé à lui seul).</summary>
@@ -47,6 +38,9 @@ public static class RealtimeTypes
     /// <summary>La file de l'imprimante virtuelle a changé.</summary>
     public const string PrinterChanged = "printer-changed";
 
-    /// <summary>Ouvrir la prise d'appel de l'appel indiqué (Text = identifiant), au décroché d'un 18.</summary>
-    public const string OpenCall = "open-call";
+    /// <summary>Les pages Intradef ont changé.</summary>
+    public const string IntradefChanged = "intradef-changed";
+
+    /// <summary>Les ordres de mission d'OPÉRA ont changé.</summary>
+    public const string OperaChanged = "opera-changed";
 }

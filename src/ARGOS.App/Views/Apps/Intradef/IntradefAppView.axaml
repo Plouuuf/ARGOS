@@ -1,0 +1,282 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Argos.ViewModels.Intradef"
+             xmlns:local="using:Argos.Views.Apps.Intradef"
+             x:Class="Argos.Views.Apps.Intradef.IntradefAppView"
+             x:DataType="vm:IntradefAppViewModel"
+             FontFamily="Segoe UI, Helvetica Neue, Arial, Liberation Sans"
+             Background="White">
+    <!-- Navigateur « Intradef » : onglets, barre d'adresse, plan du site / favoris / historique, page ou éditeur. -->
+    <UserControl.Styles>
+        <Style Selector="Button.nav">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="#333333"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+        <Style Selector="Button.nav:disabled /template/ ContentPresenter">
+            <Setter Property="Foreground" Value="#B0B0B0"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#E5E8EE"/>
+        </Style>
+        <Style Selector="TextBlock.detail">
+            <Setter Property="Foreground" Value="#555555"/>
+        </Style>
+        <Style Selector="TextBlock.detail.locked">
+            <Setter Property="Foreground" Value="#8A1C14"/>
+        </Style>
+        <Style Selector="Button.tab">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,0,6,0"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Width" Value="210"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="CornerRadius" Value="0"/>
+        </Style>
+        <Style Selector="Button.tab.selected">
+            <Setter Property="Background" Value="White"/>
+        </Style>
+        <Style Selector="Button.side">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0,0,0,2"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="CornerRadius" Value="0"/>
+        </Style>
+        <Style Selector="Button.side.selected">
+            <Setter Property="BorderBrush" Value="#0063B1"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.row">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="CornerRadius" Value="0"/>
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="#0063B1"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#004E8C"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Padding" Value="14,6"/>
+        </Style>
+        <Style Selector="Button.plain">
+            <Setter Property="Background" Value="#E1E1E1"/>
+            <Setter Property="BorderBrush" Value="#ADADAD"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Padding" Value="12,6"/>
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#444444"/>
+            <Setter Property="Margin" Value="0,0,0,3"/>
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+        <!-- Onglets -->
+        <Border DockPanel.Dock="Top" Background="#DFE3EA" Padding="6,4,6,0">
+            <StackPanel Orientation="Horizontal" Spacing="2">
+                <ItemsControl ItemsSource="{Binding Tabs}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2"/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BrowserTab">
+                            <Button Classes="tab" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="{Binding Title}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Classes="nav" Width="22" Height="22" FontSize="11" Content="✕"
+                                            Command="{Binding CloseCommand}" ToolTip.Tip="Fermer l'onglet"/>
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Classes="nav" Content="+" Command="{Binding NewTabCommand}" ToolTip.Tip="Nouvel onglet" Height="30"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Barre d'adresse -->
+        <Border DockPanel.Dock="Top" BorderBrush="#D5D9E0" BorderThickness="0,0,0,1" Padding="6">
+            <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto">
+                <Button Classes="nav" Content="←" Command="{Binding BackCommand}" ToolTip.Tip="Précédent"/>
+                <Button Grid.Column="1" Classes="nav" Content="→" Command="{Binding ForwardCommand}" ToolTip.Tip="Suivant"/>
+                <Button Grid.Column="2" Classes="nav" Content="⟳" Command="{Binding RefreshCommand}" ToolTip.Tip="Actualiser"/>
+                <Button Grid.Column="3" Classes="nav" Content="⌂" Command="{Binding HomeCommand}" ToolTip.Tip="Page d'accueil"/>
+                <TextBox Grid.Column="4" Text="{Binding AddressText}" Margin="6,0" Height="30" VerticalContentAlignment="Center"
+                         Background="#F3F4F7" BorderBrush="#C8CED8" CornerRadius="0" FontSize="13">
+                    <TextBox.KeyBindings>
+                        <KeyBinding Gesture="Enter" Command="{Binding GoCommand}"/>
+                    </TextBox.KeyBindings>
+                </TextBox>
+                <Button Grid.Column="5" Classes="nav" Content="{Binding FavoriteGlyph}" Command="{Binding FavoriteCommand}"
+                        ToolTip.Tip="Ajouter aux favoris / retirer des favoris"/>
+                <Button Grid.Column="6" Classes="plain" Content="Nouvelle page" Margin="4,0,0,0" Command="{Binding NewPageCommand}"
+                        IsVisible="{Binding CanEdit}"/>
+                <Button Grid.Column="7" Classes="primary" Content="Modifier la page" Margin="4,0,0,0" Command="{Binding EditCommand}"
+                        IsVisible="{Binding CanEdit}"/>
+            </Grid>
+        </Border>
+
+        <Border DockPanel.Dock="Top" Background="#FDECEA" BorderBrush="#E0716A" BorderThickness="0,0,0,1" Padding="12,6"
+                IsVisible="{Binding HasLoadError}">
+            <TextBlock Text="{Binding LoadError}" FontSize="12.5" Foreground="#8A1C14" TextWrapping="Wrap"/>
+        </Border>
+        <Border DockPanel.Dock="Top" Padding="12,6" IsVisible="{Binding HasMessage}"
+                Background="#E8F3E8" Classes.error="{Binding MessageIsError}">
+            <TextBlock Text="{Binding Message}" FontSize="12.5" TextWrapping="Wrap"/>
+        </Border>
+
+        <Grid ColumnDefinitions="*,250">
+            <!-- Page -->
+            <ScrollViewer IsVisible="{Binding IsReading}">
+                <StackPanel>
+                    <Border Background="#0B2A66" Padding="32,18">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="INTRADEF · SECTION CHIMERA" Foreground="#A9BBE3" FontSize="11.5" LetterSpacing="2"/>
+                            <TextBlock Text="{Binding Page.Title, FallbackValue=''}" Foreground="White" FontSize="22" FontWeight="SemiBold"
+                                       IsVisible="{Binding HasPage}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Padding="32,20" MaxWidth="900" HorizontalAlignment="Left">
+                        <StackPanel Spacing="12">
+                            <local:IntradefContent Blocks="{Binding Blocks}" LinkCommand="{Binding LinkCommand}" IsVisible="{Binding HasPage}"/>
+                            <TextBlock Text="{Binding PageInfo}" FontSize="11.5" Foreground="#666666" IsVisible="{Binding HasPage}" TextWrapping="Wrap"
+                                       Margin="0,12,0,0"/>
+
+                            <Border IsVisible="{Binding IsLocked}" BorderBrush="#E0716A" BorderThickness="1" Background="#FDF3F2" Padding="18,14">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="Accès refusé" FontSize="18" FontWeight="SemiBold" Foreground="#8A1C14"/>
+                                    <TextBlock Text="{Binding LockedText}" FontSize="13.5" TextWrapping="Wrap"/>
+                                    <TextBlock Text="Si tu penses avoir ce rôle, il sera pris en compte à ta prochaine connexion après sa synchronisation depuis Discord."
+                                               FontSize="12" Foreground="#555555" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                            <Border IsVisible="{Binding IsNotFound}" BorderBrush="#C8CED8" BorderThickness="1" Padding="18,14">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="Page introuvable" FontSize="18" FontWeight="SemiBold" Foreground="#0B2A66"/>
+                                    <TextBlock Text="{Binding NotFoundText}" FontSize="13.5" TextWrapping="Wrap"/>
+                                    <Button Classes="plain" Content="Revenir à l'accueil" Command="{Binding HomeCommand}" HorizontalAlignment="Left"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Éditeur (administrateurs) -->
+            <ScrollViewer IsVisible="{Binding IsEditing}">
+                <StackPanel Margin="24,18" Spacing="12" MaxWidth="900" HorizontalAlignment="Left">
+                    <TextBlock Text="{Binding EditHeader}" FontSize="20" FontWeight="SemiBold" Foreground="#0B2A66"/>
+                    <Grid ColumnDefinitions="*,12,*">
+                        <StackPanel>
+                            <TextBlock Classes="label" Text="TITRE"/>
+                            <TextBox Text="{Binding EditTitle}" CornerRadius="0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Classes="label" Text="ADRESSE (intradef.chimera/…)"/>
+                            <TextBox Text="{Binding EditAddress}" Watermark="doctrine/choc66" CornerRadius="0"/>
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="CONTENU"/>
+                        <TextBox Text="{Binding EditContent}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="260" CornerRadius="0"
+                                 FontFamily="Consolas, Menlo, monospace" FontSize="13"/>
+                        <TextBlock FontSize="11.5" Foreground="#555555" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   Text="# Titre · ## Sous-titre · - élément de liste · **gras** · [[adresse|texte du lien]] · ligne vide = nouveau paragraphe"/>
+                    </StackPanel>
+                    <CheckBox Content="Page publiée (visible par les joueurs)" IsChecked="{Binding EditPublished}"/>
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="RÉSERVÉE AUX RÔLES (aucun coché = tout le monde)"/>
+                        <ItemsControl ItemsSource="{Binding EditRoles}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:IntradefRoleChoice">
+                                    <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" Width="220" FontSize="12.5"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Classes="primary" Content="Enregistrer" Command="{Binding SaveCommand}"/>
+                        <Button Classes="plain" Content="Annuler" Command="{Binding CancelEditCommand}"/>
+                        <Button Classes="plain" Content="Supprimer la page" Command="{Binding DeleteCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Plan du site / favoris / historique -->
+            <Border Grid.Column="1" Background="#F7F8FA" BorderBrush="#D5D9E0" BorderThickness="1,0,0,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,6,6,0">
+                        <Button Classes="side" Classes.selected="{Binding IsPlan}" Content="Plan du site" Command="{Binding SidePanelCommand}" CommandParameter="Plan"/>
+                        <Button Classes="side" Classes.selected="{Binding IsFavoris}" Content="Favoris" Command="{Binding SidePanelCommand}" CommandParameter="Favoris"/>
+                        <Button Classes="side" Classes.selected="{Binding IsHistorique}" Content="Historique" Command="{Binding SidePanelCommand}" CommandParameter="Historique"/>
+                    </StackPanel>
+                    <Button DockPanel.Dock="Bottom" Classes="plain" Content="Effacer l'historique" Margin="10" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" Command="{Binding ClearHistoryCommand}" IsVisible="{Binding IsHistorique}"/>
+                    <ScrollViewer>
+                        <Panel>
+                            <ItemsControl ItemsSource="{Binding SiteMap}" IsVisible="{Binding IsPlan}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:IntradefLink">
+                                        <Button Classes="row" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Display}">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" FontSize="12.5" TextTrimming="CharacterEllipsis"
+                                                           Foreground="#1B1B1B" />
+                                                <TextBlock Text="{Binding Detail}" FontSize="11" Classes="detail" Classes.locked="{Binding Locked}"
+                                                           IsVisible="{Binding HasDetail}"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ItemsControl ItemsSource="{Binding Favorites}" IsVisible="{Binding IsFavoris}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:IntradefLink">
+                                        <Button Classes="row" Command="{Binding OpenCommand}">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Display}" FontSize="11" Foreground="#555555" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ItemsControl ItemsSource="{Binding History}" IsVisible="{Binding IsHistorique}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:IntradefLink">
+                                        <Button Classes="row" Command="{Binding OpenCommand}">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Text="{Binding Title}" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Detail}" FontSize="11" Foreground="#555555" Margin="6,0,0,0"/>
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Panel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

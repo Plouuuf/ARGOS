@@ -73,6 +73,8 @@ public sealed class OdeDatabase
             CREATE TABLE IF NOT EXISTS user_files (id TEXT PRIMARY KEY, at TEXT NOT NULL, data TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS print_jobs (id TEXT PRIMARY KEY, at TEXT NOT NULL, data TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS sigtao_gardes (id TEXT PRIMARY KEY, at TEXT NOT NULL, data TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS intradef_pages (id TEXT PRIMARY KEY, at TEXT NOT NULL, data TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS opera_orders (id TEXT PRIMARY KEY, at TEXT NOT NULL, data TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS sigtao_services (id TEXT PRIMARY KEY, at TEXT NOT NULL, data TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS user_identities (id TEXT PRIMARY KEY, at TEXT NOT NULL, data TEXT NOT NULL);
             -- Préférences de notification Discord (clé = identifiant Discord).
@@ -148,6 +150,8 @@ public sealed class OdeDatabase
         public const string Services = "sigtao_services";
         public const string Identities = "user_identities";
         public const string Notifications = "user_notifications";
+        public const string IntradefPages = "intradef_pages";
+        public const string OperaOrders = "opera_orders";
     }
 
     public void SaveDoc(string table, string id, DateTimeOffset at, object document)

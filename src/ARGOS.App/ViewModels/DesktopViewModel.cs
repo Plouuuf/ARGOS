@@ -329,6 +329,14 @@ public sealed partial class DesktopViewModel : ViewModelBase
                 ShowNotification(message.Title ?? "CHIMERA", message.Text ?? string.Empty, app?.Icon);
                 break;
 
+            case RealtimeTypes.IntradefChanged:
+                _ = ArgosSession.Current?.Intradef.RefreshAsync();
+                break;
+
+            case RealtimeTypes.OperaChanged:
+                _ = ArgosSession.Current?.Opera.RefreshAsync();
+                break;
+
             case RealtimeTypes.SigtaoChanged:
                 _ = ArgosSession.Current?.Sigtao.RefreshAsync();
                 break;

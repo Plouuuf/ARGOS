@@ -51,6 +51,7 @@ public static class Program
         builder.Services.AddSingleton(_ => new OdeDatabase());
         builder.Services.AddSingleton<SigtaoService>();
         builder.Services.AddSingleton<IliasService>();
+        builder.Services.AddSingleton<IntradefService>();
         builder.Services.AddSingleton<MailService>();
         builder.Services.AddSingleton<FilesService>();
         builder.Services.AddSingleton<PrinterService>();
@@ -270,6 +271,26 @@ public static class Program
             if (user is null) return Results.Unauthorized();
             var result = await service.SubmitAsync(user, id, request);
             return result is null ? Results.NotFound() : Results.Ok(result);
+        });
+
+        // ===== Intradef (navigateur) : lecture selon les rôles, modification par les administrateurs =====
+
+        app.MapGet("/api/intradef/state", async (HttpContext context, DiscordOAuthService oauth, IntradefService service) =>
+        {
+            var user = await AuthenticateAsync(context, oauth);
+            return user is null ? Results.Unauthorized() : Results.Ok(service.Snapshot(user));
+        });
+
+        app.MapPost("/api/intradef/pages", async (IntradefPage page, HttpContext context, DiscordOAuthService oauth, IntradefService service) =>
+        {
+            var user = await AuthenticateAsync(context, oauth);
+            return user is null ? Results.Unauthorized() : ToResult(await service.SaveAsync(user, page));
+        });
+
+        app.MapPost("/api/intradef/pages/{id}/delete", async (string id, HttpContext context, DiscordOAuthService oauth, IntradefService service) =>
+        {
+            var user = await AuthenticateAsync(context, oauth);
+            return user is null ? Results.Unauthorized() : ToResult(await service.DeleteAsync(user, id));
         });
 
         // ===== Messagerie =====

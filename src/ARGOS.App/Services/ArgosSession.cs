@@ -15,6 +15,8 @@ public sealed class ArgosSession
         Mail = new MailStore(Api);
         Files = new FilesStore(Api);
         Printer = new PrinterStore(Api);
+        Intradef = new RemoteStore<IntradefSnapshot>(Api, "api/intradef/state", "Intradef");
+        Opera = new RemoteStore<OperaSnapshot>(Api, "api/opera/state", "OPÉRA");
     }
 
     /// <summary>Session courante (null sur l'écran de verrouillage et de connexion).</summary>
@@ -28,6 +30,8 @@ public sealed class ArgosSession
     public MailStore Mail { get; }
     public FilesStore Files { get; }
     public PrinterStore Printer { get; }
+    public RemoteStore<IntradefSnapshot> Intradef { get; }
+    public RemoteStore<OperaSnapshot> Opera { get; }
 
     /// <summary>Nom d'opérateur en majuscules.</summary>
     public string OperatorName => User.DisplayName.Trim().ToUpperInvariant();
