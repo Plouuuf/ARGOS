@@ -32,6 +32,20 @@ src/ARGOS.iOS       iPhone + iPad
 src/ARGOS.Android   Android (APK)
 ```
 
+## Installer le serveur (VPS Linux, Ubuntu / Debian x64)
+
+C'est le cas du VPS OVH de la Section (Ubuntu 24.04, `54.39.231.141`). En SSH sur le VPS :
+
+```bash
+curl -fsSL https://github.com/Plouuuf/ARGOS/releases/latest/download/installer-chimera.sh | sudo bash -s -- --ip 54.39.231.141 --cartes
+```
+
+Le script télécharge la dernière version dans `/opt/chimera`, demande les réglages Discord (secrets saisis
+masqués, sur le VPS uniquement), installe le service `chimera` (démarre avec le VPS, relancé s'il s'arrête),
+ouvre le port 8092 et copie les cartes ARMA 3. Options : `--domaine nom.de.domaine` (HTTPS derrière Caddy ou nginx),
+`--port`, `--zoom-max`, `--webhook-opera URL`. Journal : `journalctl -u chimera -f`.
+Le serveur se met ensuite à jour tout seul ; si une nouvelle version ne démarre pas, la précédente revient.
+
 ## Installer le serveur (VPS Windows)
 
 1. Dans le [portail développeur Discord](https://discord.com/developers/applications), créer l'application

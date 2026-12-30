@@ -17,7 +17,7 @@
 #   ARGOS_ASC_KEY_ID / ARGOS_ASC_ISSUER_ID / ARGOS_ASC_KEY_P8  clé API App Store Connect (la même que SIMCALL)
 #
 # Variables facultatives (Settings › Secrets and variables › Actions › Variables) :
-#   ARGOS_SERVER_URL  adresse du serveur intégrée aux postes (défaut http://46.105.78.32:8092)
+#   ARGOS_SERVER_URL  adresse du serveur intégrée aux postes (défaut http://54.39.231.141:8092, VPS Linux OVH)
 
 name: Build ARGOS
 
@@ -37,7 +37,7 @@ permissions:
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_NOLOGO: "1"
-  SERVER_URL: ${{ vars.ARGOS_SERVER_URL || 'http://46.105.78.32:8092' }}
+  SERVER_URL: ${{ vars.ARGOS_SERVER_URL || 'http://54.39.231.141:8092' }}
   # Numéro de compilation intégré au serveur et aux postes (mise à jour automatique).
   ArgosBuild: ${{ github.run_number }}
 
@@ -159,6 +159,18 @@ jobs:
           cp deployment/INSTALLER-ARGOS.ps1 deployment/INSTALLER-ARGOS.cmd artifacts/server/
           (cd artifacts/server && zip -qr ../ARGOS-server.zip .)
 
+      - name: Publication du serveur (Linux)
+        run: |
+          set -e
+          dotnet publish src/ARGOS.Server/ARGOS.Server.csproj -c Release -r linux-x64 --self-contained true \
+            -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o artifacts/server-linux
+          cp README.md artifacts/server-linux/LISEZ-MOI.md
+          cp deployment/linux/installer-chimera.sh deployment/linux/demarrage.sh artifacts/server-linux/
+          echo "CHIMERA $VERSION (build ${{ github.run_number }})" > artifacts/server-linux/version.txt
+          chmod +x artifacts/server-linux/ARGOS.Server artifacts/server-linux/*.sh
+          (cd artifacts/server-linux && zip -qry ../ARGOS-server-linux.zip .)
+          cp deployment/linux/installer-chimera.sh artifacts/installer-chimera.sh
+
       - uses: actions/upload-artifact@v4
         with:
           name: ARGOS-macos
@@ -177,6 +189,12 @@ jobs:
           path: artifacts/server/
           if-no-files-found: error
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARGOS-server-linux
+          path: artifacts/ARGOS-server-linux.zip
+          if-no-files-found: error
+
       # Publication « Release » (build-N) : le serveur du VPS l'installe tout seul et la distribue aux postes.
       - name: Publication de la mise à jour
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -187,7 +205,8 @@ jobs:
           cp artifacts/ARGOS-*-windows.zip artifacts/ARGOS-windows.zip
           cp artifacts/ARGOS-*-macos.zip artifacts/ARGOS-macos.zip
           gh release create "build-${{ github.run_number }}" \
-            artifacts/ARGOS-server.zip artifacts/ARGOS-windows.zip artifacts/ARGOS-macos.zip \
+            artifacts/ARGOS-server.zip artifacts/ARGOS-server-linux.zip artifacts/installer-chimera.sh \
+            artifacts/ARGOS-windows.zip artifacts/ARGOS-macos.zip \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest \
             --title "ARGOS $VERSION (build ${{ github.run_number }})" \
             --notes "$(git log -1 --pretty=%B)"

@@ -97,7 +97,7 @@ public static class Program
             status = "ok",
             version = typeof(Program).Assembly.GetName().Version?.ToString(3),
             build = BuildInfo.Number,
-            applications = new[] { "adagio-ode", "adagio-remise", "mco", "sigtao", "efibi", "ilias", "mail" },
+            applications = new[] { "concerto", "eureka", "opera", "tak", "outlook", "intradef" },
             utc = DateTimeOffset.UtcNow,
             connections = hub.ConnectionCount
         }));

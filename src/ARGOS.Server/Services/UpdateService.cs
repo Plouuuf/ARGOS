@@ -62,6 +62,9 @@ public sealed class UpdateService(IConfiguration configuration, RealtimeHub hub,
     {
         try { await Task.Delay(TimeSpan.FromSeconds(45), stoppingToken); }
         catch (OperationCanceledException) { return; }
+        // Linux : le serveur tient depuis 45 s, la version installée est bonne (voir demarrage.sh).
+        if (OperatingSystem.IsLinux())
+            try { File.Delete(Path.Combine(Dir, "demarrages")); } catch { /* absent */ }
 
         while (!stoppingToken.IsCancellationRequested)
         {
@@ -141,12 +144,12 @@ public sealed class UpdateService(IConfiguration configuration, RealtimeHub hub,
         }
 
         Trace($"Dernière version : {tag} ; serveur en service : build {BuildInfo.Number} ; postes : build {Current().Build} ; " +
-              $"auto-installation {(options.AutoInstallServer ? "activée" : "désactivée")}, Windows : {OperatingSystem.IsWindows()}, " +
-              $"paquet serveur : {assets.ContainsKey(UpdatePackages.Server)}, déjà tentée : {AlreadyTried(build)}.");
+              $"auto-installation {(options.AutoInstallServer ? "activée" : "désactivée")}, système : {(OperatingSystem.IsWindows() ? "Windows" : OperatingSystem.IsLinux() ? "Linux" : "autre")}, " +
+              $"paquet serveur : {assets.ContainsKey(ServerPackage)}, déjà tentée : {AlreadyTried(build)}.");
 
-        // Le serveur lui-même (VPS Windows, compilation officielle uniquement).
-        if (options.AutoInstallServer && OperatingSystem.IsWindows() && BuildInfo.Number > 0 && build > BuildInfo.Number
-            && assets.TryGetValue(UpdatePackages.Server, out var serverUrl) && !AlreadyTried(build))
+        // Le serveur lui-même (VPS Windows ou Linux, compilation officielle uniquement).
+        if (options.AutoInstallServer && (OperatingSystem.IsWindows() || OperatingSystem.IsLinux()) && BuildInfo.Number > 0 && build > BuildInfo.Number
+            && assets.TryGetValue(ServerPackage, out var serverUrl) && !AlreadyTried(build))
         {
             var zip = Path.Combine(Dir, $"serveur-{build}.zip");
             await DownloadAsync(options, serverUrl, zip, ct);
@@ -158,6 +161,12 @@ public sealed class UpdateService(IConfiguration configuration, RealtimeHub hub,
             // (c'est là que les builds 43 à 65 restaient figées), ni l'annonce aux postes.
             try
             {
+                if (OperatingSystem.IsLinux())
+                {
+                    await AnnounceRestartAsync();
+                    InstallServerLinux(zip);      // ne revient pas : le service redémarre sur la nouvelle version
+                    return;
+                }
                 InstallServer(zip);
                 Trace("Script d'installation lancé.");
                 _ = Task.Run(async () =>
@@ -180,6 +189,67 @@ public sealed class UpdateService(IConfiguration configuration, RealtimeHub hub,
                 throw;
             }
         }
+    }
+
+    private static string ServerPackage => OperatingSystem.IsLinux() ? UpdatePackages.ServerLinux : UpdatePackages.Server;
+
+    private async Task AnnounceRestartAsync()
+    {
+        try
+        {
+            await hub.BroadcastAsync(new RealtimeMessage(RealtimeTypes.Notify, Title: "Mise à jour de CHIMERA",
+                Text: "Le serveur redémarre pour se mettre à jour : reconnexion automatique dans quelques secondes.")).WaitAsync(TimeSpan.FromSeconds(5));
+            await Task.Delay(1500);
+        }
+        catch
+        {
+            // Annonce facultative.
+        }
+    }
+
+    /// <summary>
+    /// Linux (service systemd « chimera », Restart=always) : les nouveaux fichiers remplacent les anciens par renommage
+    /// (possible même pour l'exécutable en cours), les anciens sont gardés dans data/updates/precedente,
+    /// puis le serveur s'arrête et systemd le relance sur la nouvelle version. Si elle ne tient pas,
+    /// demarrage.sh remet la précédente après trois démarrages ratés. Jamais touchés : data/ et appsettings.Local.json.
+    /// </summary>
+    private void InstallServerLinux(string zip)
+    {
+        var root = AppContext.BaseDirectory;
+        var fresh = Path.Combine(Dir, "nouvelle");
+        var backup = Path.Combine(Dir, "precedente");
+        if (Directory.Exists(fresh)) Directory.Delete(fresh, true);
+        System.IO.Compression.ZipFile.ExtractToDirectory(zip, fresh);
+        if (!File.Exists(Path.Combine(fresh, "ARGOS.Server"))) throw new InvalidOperationException("Paquet Linux invalide (ARGOS.Server absent).");
+        File.Delete(Path.Combine(fresh, "appsettings.Local.json"));
+        if (Directory.Exists(backup)) Directory.Delete(backup, true);
+        foreach (var source in Directory.GetFiles(fresh, "*", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(fresh, source);
+            if (relative.StartsWith("data" + Path.DirectorySeparatorChar, StringComparison.Ordinal)) continue;
+            var target = Path.Combine(root, relative);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            if (File.Exists(target))
+            {
+                var saved = Path.Combine(backup, relative);
+                Directory.CreateDirectory(Path.GetDirectoryName(saved)!);
+                File.Copy(target, saved, true);
+            }
+            var temp = target + ".maj";
+            File.Copy(source, temp, true);
+            File.Move(temp, target, true);
+        }
+        foreach (var exe in new[] { "ARGOS.Server", "demarrage.sh", "installer-chimera.sh" })
+        {
+            var path = Path.Combine(root, exe);
+            if (File.Exists(path))
+                File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |
+                                           UnixFileMode.GroupRead | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+        }
+        Directory.Delete(fresh, true);
+        File.Delete(zip);
+        Trace("Nouvelle version copiée (Linux) : redémarrage par systemd.");
+        Environment.Exit(0);
     }
 
     /// <summary>Journal des vérifications (data\updates\verification.log) pour diagnostiquer la mise à jour du VPS.</summary>

@@ -33,6 +33,8 @@ public sealed class UpdateInfo
 public static class UpdatePackages
 {
     public const string Server = "ARGOS-server.zip";
+    /// <summary>Serveur pour VPS Linux (x64), avec son installateur installer-chimera.sh.</summary>
+    public const string ServerLinux = "ARGOS-server-linux.zip";
     public const string Windows = "ARGOS-windows.zip";
     public const string MacOs = "ARGOS-macos.zip";
     public const string TagPrefix = "build-";
